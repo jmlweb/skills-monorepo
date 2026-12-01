@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { taskUpdate, parseEvidence } from "./task-update.js";
+import { taskUpdate, parseEvidence, parseSetPairs } from "./task-update.js";
 import { taskCreate } from "./task-create.js";
 import { setup } from "./setup.js";
 import { taskList } from "./task-list.js";
@@ -215,5 +215,39 @@ describe("taskUpdate list fields (RPT-034)", () => {
 
     const content = await readFile(result.path, "utf-8");
     expect(content).toMatch(/^tags: \[\]$/m);
+  });
+});
+
+describe("taskUpdate --set key validation (RPT-035)", () => {
+  const taskPath = (): string => join(tmp, "tasks", "pending", "TSK-001-fix-bug.md");
+
+  it("parseSetPairs splits on the first = and trims both sides", () => {
+    expect(parseSetPairs([" priority = P1 ", "title=a=b"])).toEqual({ priority: "P1", title: "a=b" });
+  });
+
+  it("parseSetPairs rejects a pair without =", () => {
+    expect(() => parseSetPairs(["priority"])).toThrow(/Invalid --set value "priority": expected key=value/);
+  });
+
+  it.each(["priority:P9=x", "status:bogus=x", "=x", "two words=x", " =x"])(
+    "parseSetPairs rejects the malformed key in %j",
+    (pair) => {
+      expect(() => parseSetPairs([pair])).toThrow(/Invalid --set key/);
+    },
+  );
+
+  it.each([
+    ["priority:P9", "x"],
+    ["status:bogus", "x"],
+    ["", "x"],
+    ["two words", "x"],
+  ])("taskUpdate rejects the key %j and leaves the task unchanged", async (key, value) => {
+    const before = await readFile(taskPath(), "utf-8");
+
+    await expect(taskUpdate(new FileStore(tmp), "TSK-001", { [key]: value })).rejects.toThrow(
+      /Invalid --set key/,
+    );
+
+    expect(await readFile(taskPath(), "utf-8")).toBe(before);
   });
 });
