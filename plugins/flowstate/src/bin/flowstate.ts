@@ -6,7 +6,7 @@ import { taskCreate } from "../commands/task-create.js";
 import { taskList } from "../commands/task-list.js";
 import { taskMove } from "../commands/task-move.js";
 import { taskBlock } from "../commands/task-block.js";
-import { taskUpdate, parseEvidence } from "../commands/task-update.js";
+import { taskUpdate, parseEvidence, parseSetPairs } from "../commands/task-update.js";
 import { taskUnblock } from "../commands/task-unblock.js";
 import { taskCondense, taskCondenseAll } from "../commands/task-condense.js";
 import { taskCompress } from "../commands/task-compress.js";
@@ -536,14 +536,7 @@ async function main(): Promise<void> {
           console.error("Usage: flowstate task-update <id> [--set key=value] [--log msg|-] [--check n,...] [--evidence json]");
           process.exit(1);
         }
-        const updates: Record<string, string> = {};
-        const sets = flagArrays["set"] ?? [];
-        for (const pair of sets) {
-          const eqIdx = pair.indexOf("=");
-          if (eqIdx !== -1) {
-            updates[pair.slice(0, eqIdx).trim()] = pair.slice(eqIdx + 1).trim();
-          }
-        }
+        const updates = parseSetPairs(flagArrays["set"] ?? []);
         const log = flags["log"] === "-" ? await readStdin() : flags["log"];
         const checkCriteria = parseCriteriaIndexes(flags["check"]);
         const result = await taskUpdate(
