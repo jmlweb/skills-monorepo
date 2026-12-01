@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 10 |
+| Pending | 9 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 87 |
+| Complete | 88 |
 
 ## Active Tasks
 
@@ -19,7 +19,6 @@
 |----|-------|----------|------|---------|
 | TSK-087 | Fix: md-to-adf accepts a --jira-base without a scheme and writes broken smart links | P4 | atlassian-polish, md-to-adf, validation | 2026-11-13 |
 | TSK-088 | Fix: md-to-adf turns a Markdown image into literal text plus a link instead of exiting 2 | P4 | atlassian-polish, md-to-adf | 2026-11-13 |
-| TSK-090 | Fix: task-update --set accepts malformed keys that bypass the status and priority guards | P3 | flowstate, cli, validation | 2026-11-19 |
 | TSK-091 | Fix: task-create stores non-ID depends-on values and empty tags | P4 | flowstate, cli, validation | 2026-11-19 |
 | TSK-092 | Fix: task-unblock rewrites a complete task to status active inside tasks/complete | P3 |  | 2026-11-22 |
 | TSK-093 | Fix: backlog:check rejects a blocked task in tasks/pending, which task-block writes by design | P3 |  | 2026-11-22 |
@@ -32,6 +31,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-090 | Fix: task-update --set accepts malformed keys that bypass the status and priority guards | 2026-12-01 |
 | TSK-095 | Fix: scan-secrets skips renamed and copied files, so a rename to .env or a secret added to a moved file passes | 2026-11-28 |
 | TSK-089 | Fix: task-update --set tags= or depends-on= writes a scalar that every reader drops | 2026-11-25 |
 | TSK-086 | Fix: scan-secrets misses fine-grained GitHub tokens (github_pat_) | 2026-11-22 |
@@ -41,4 +41,3 @@
 | TSK-082 | Fix: read-only-zones hook matches paths inside a nested git repo or submodule against the wrong root | 2026-11-10 |
 | TSK-053 | Fix: review-idea and triage-report number their decision menus after a numbered list | 2026-11-07 |
 | TSK-057 | Optional GitHub Issues backend for tasks, ideas and reports | 2026-11-07 |
-| TSK-060 | Fix: A pipe or newline in an entity title corrupts frontmatter and index tables | 2026-11-07 |

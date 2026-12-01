@@ -442,6 +442,19 @@ describe("CLI integration", () => {
       expect(await readFile(created.path, "utf-8")).toBe(before);
     });
 
+    it.each([["priority"], ["priority:P9=x"], ["status:bogus=x"]])(
+      "task-update --set %j exits 1 and leaves the task unchanged (RPT-035)",
+      async (pair) => {
+        run("setup", "--project-name", "IntTest");
+        const created = runJson("task-create", "--title", "Set me", "--priority", "P2") as { path: string };
+        const before = await readFile(created.path, "utf-8");
+        const result = runRaw("task-update", "TSK-001", "--set", pair);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toMatch(/Invalid --set (value|key)/);
+        expect(await readFile(created.path, "utf-8")).toBe(before);
+      },
+    );
+
     it("reports the error as JSON under --json true", () => {
       run("setup", "--project-name", "IntTest");
       const result = runRaw("task-list", "--state", "active", "--json", "true");
