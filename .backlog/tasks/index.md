@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 10 |
+| Pending | 12 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 87 |
@@ -27,6 +27,8 @@
 | TSK-096 | Fix: mutation-subsets drops tests named only in killedBy/coveredBy and exits 0 as clean | P4 | code-hygiene, mutation-subsets | 2026-11-25 |
 | TSK-097 | Fix: detect-scope suggests a file name as scope for files directly under apps/, packages/ or plugins/ | P3 |  | 2026-11-28 |
 | TSK-098 | Fix: detect-scope exits 2 in a repository with no commits yet | P3 |  | 2026-11-28 |
+| TSK-099 | Fix: scan-secrets skips files whose type changed from symlink to regular file | P3 | dev-workflow, security | 2026-12-01 |
+| TSK-100 | Fix: version-sync fails when the repository path contains a space | P4 | scripts | 2026-12-01 |
 
 ## Recently Completed
 
