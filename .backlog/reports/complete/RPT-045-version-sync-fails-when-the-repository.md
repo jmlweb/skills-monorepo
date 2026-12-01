@@ -11,7 +11,7 @@ task-id: TSK-100
 
 ## Observed
 
-`scripts/version-sync.js:11` computes the repo root as `new URL("..", import.meta.url).pathname`. `URL.pathname` stays percent-encoded, so a checkout under a directory with a space (or any other character URLs escape) yields `/…/my%20repo/`, and the first `readFileSync` fails. `pnpm version:sync`, `pnpm bump` (`scripts/bump-plugin.sh:40` calls it after already rewriting `package.json` and `plugin.json`, leaving the plugin half-bumped) and the CI `version:sync` gate all depend on this script.
+`scripts/version-sync.js:11` computes the repo root as `new URL("..", import.meta.url).pathname`. `URL.pathname` stays percent-encoded, so a checkout under a directory with a space (or any other character URLs escape) yields `/…/my%20repo/`, and the first `readFileSync` fails. `pnpm version:sync`, `pnpm bump` (`scripts/bump-plugin.sh:38` calls it after already rewriting `package.json` and `plugin.json`, leaving the plugin half-bumped) and the CI `version:sync` gate all depend on this script.
 
 ## Reproduction
 
