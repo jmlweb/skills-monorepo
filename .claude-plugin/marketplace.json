@@ -38,7 +38,7 @@
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
       "description": "Git and GitHub workflow tools — commits, changesets, PR creation and reviews, CI triage, and a read-only zones hook.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "keywords": [
         "documentation",
         "workflow",
@@ -54,7 +54,7 @@
       "name": "flowstate",
       "source": "./plugins/flowstate",
       "description": "Backlog management for Claude Code — tasks, ideas, reports, and learnings, all in plain files.",
-      "version": "2.19.1",
+      "version": "2.19.2",
       "keywords": [
         "backlog",
         "tasks",
