@@ -1,7 +1,7 @@
 import type { BacklogStore } from "../core/store.js";
-import { BUCKETS } from "../core/store.js";
+import { BLOCKABLE_BUCKETS } from "../core/store.js";
 import { today } from "../core/date.js";
-import { EntityNotFoundError } from "../core/errors.js";
+import { EntityNotFoundError, InvalidArgumentError } from "../core/errors.js";
 import { appendToBody } from "../core/markdown.js";
 
 export async function taskUnblock(
@@ -9,17 +9,18 @@ export async function taskUnblock(
   id: string,
   resolution?: string,
 ): Promise<{ path: string }> {
-  const task = await store.find("task", id, BUCKETS.task);
+  // Complete tasks are excluded: rewriting their status would put an active task inside tasks/complete.
+  const task = await store.find("task", id, BLOCKABLE_BUCKETS);
   if (!task) {
-    throw new EntityNotFoundError(id, "tasks/{pending,active,complete}");
+    throw new EntityNotFoundError(id, "tasks/{pending,active}");
   }
 
   const fm = { ...task.frontmatter };
+  if (!fm["blocked-by"]) {
+    throw new InvalidArgumentError(`Task ${id} is not blocked (no blocked-by field); nothing to unblock.`);
+  }
 
-  // Remove blocked-by
   delete fm["blocked-by"];
-
-  // Restore status based on whether task was started
   fm["status"] = fm["started"] ? "active" : "pending";
 
   const date = today();
