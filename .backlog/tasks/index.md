@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 11 |
+| Pending | 13 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 88 |
@@ -28,6 +28,8 @@
 | TSK-098 | Fix: detect-scope exits 2 in a repository with no commits yet | P3 |  | 2026-11-28 |
 | TSK-099 | Fix: scan-secrets skips files whose type changed from symlink to regular file | P3 | dev-workflow, security | 2026-12-01 |
 | TSK-100 | Fix: version-sync fails when the repository path contains a space | P4 | scripts | 2026-12-01 |
+| TSK-101 | Fix: test-verify-rewrite cannot read a Jest summary that lists skipped or todo tests | P3 |  | 2026-12-04 |
+| TSK-102 | Fix: detect-packages silently drops a package whose package.json is malformed | P4 |  | 2026-12-04 |
 
 ## Recently Completed
 
