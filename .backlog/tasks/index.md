@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 11 |
+| Pending | 13 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 90 |
@@ -28,6 +28,8 @@
 | TSK-100 | Fix: version-sync fails when the repository path contains a space | P4 | scripts | 2026-12-01 |
 | TSK-101 | Fix: test-verify-rewrite cannot read a Jest summary that lists skipped or todo tests | P3 |  | 2026-12-04 |
 | TSK-102 | Fix: detect-packages silently drops a package whose package.json is malformed | P4 |  | 2026-12-04 |
+| TSK-103 | Fix: report-move triaged and idea-move approved succeed without --task-id | P3 | flowstate, cli | 2026-12-07 |
+| TSK-104 | Fix: lossy-scan treats hardBreak as safe but md-to-adf never emits one | P3 | atlassian-polish, adf | 2026-12-07 |
 
 ## Recently Completed
 
