@@ -93,6 +93,16 @@ test("accepts blocked tasks under tasks/active", () => {
   assert.equal(status, 0, err);
 });
 
+test("accepts blocked tasks under tasks/pending, where task-block leaves them", () => {
+  cli("task-block", "TSK-001", "--reason", "waiting");
+  cli("index-rebuild");
+  const path = join(root, ".backlog/tasks/pending", pendingFile());
+  assert.match(readFileSync(path, "utf-8"), /^status: blocked$/m, "fixture must hold a blocked task in tasks/pending");
+
+  const { status, err } = check();
+  assert.equal(status, 0, err);
+});
+
 test("missing backlog directory is an explicit error, not a pass", () => {
   rmSync(join(root, ".backlog"), { recursive: true });
   const { status, err } = check();

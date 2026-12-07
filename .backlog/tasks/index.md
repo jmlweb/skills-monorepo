@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 14 |
+| Pending | 13 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 89 |
+| Complete | 90 |
 
 ## Active Tasks
 
@@ -20,7 +20,6 @@
 | TSK-087 | Fix: md-to-adf accepts a --jira-base without a scheme and writes broken smart links | P4 | atlassian-polish, md-to-adf, validation | 2026-11-13 |
 | TSK-088 | Fix: md-to-adf turns a Markdown image into literal text plus a link instead of exiting 2 | P4 | atlassian-polish, md-to-adf | 2026-11-13 |
 | TSK-091 | Fix: task-create stores non-ID depends-on values and empty tags | P4 | flowstate, cli, validation | 2026-11-19 |
-| TSK-093 | Fix: backlog:check rejects a blocked task in tasks/pending, which task-block writes by design | P3 |  | 2026-11-22 |
 | TSK-094 | Fix: task-move --to pending writes status pending on a blocked task that keeps blocked-by | P4 |  | 2026-11-22 |
 | TSK-096 | Fix: mutation-subsets drops tests named only in killedBy/coveredBy and exits 0 as clean | P4 | code-hygiene, mutation-subsets | 2026-11-25 |
 | TSK-097 | Fix: detect-scope suggests a file name as scope for files directly under apps/, packages/ or plugins/ | P3 |  | 2026-11-28 |
@@ -36,6 +35,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-093 | Fix: backlog:check rejects a blocked task in tasks/pending, which task-block writes by design | 2026-12-07 |
 | TSK-092 | Fix: task-unblock rewrites a complete task to status active inside tasks/complete | 2026-12-04 |
 | TSK-090 | Fix: task-update --set accepts malformed keys that bypass the status and priority guards | 2026-12-01 |
 | TSK-095 | Fix: scan-secrets skips renamed and copied files, so a rename to .env or a secret added to a moved file passes | 2026-11-28 |
@@ -45,4 +45,3 @@
 | TSK-084 | Fix: md-to-adf fence recognition (tilde fences, info strings, longer fences) | 2026-11-16 |
 | TSK-083 | Fix: Flag values with a newline inject extra frontmatter keys (--task-id, --reason, --tags) | 2026-11-13 |
 | TSK-082 | Fix: read-only-zones hook matches paths inside a nested git repo or submodule against the wrong root | 2026-11-10 |
-| TSK-053 | Fix: review-idea and triage-report number their decision menus after a numbered list | 2026-11-07 |
