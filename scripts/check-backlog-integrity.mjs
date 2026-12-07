@@ -18,10 +18,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Mirrors flowstate's TaskStatus/IdeaStatus/ReportStatus vocabulary; `blocked`
-// tasks live under tasks/active because blocking is a flag, not a folder.
+// Mirrors flowstate's TaskStatus/IdeaStatus/ReportStatus vocabulary and its
+// taskStatusOf: blocking is a flag, not a folder, so a blocked task stays in
+// tasks/pending or tasks/active, wherever it was when task-block ran.
 const FOLDER_STATUSES = {
-  "tasks/pending": ["pending"],
+  "tasks/pending": ["pending", "blocked"],
   "tasks/active": ["active", "blocked"],
   "tasks/complete": ["complete"],
   "ideas/pending": ["pending"],
