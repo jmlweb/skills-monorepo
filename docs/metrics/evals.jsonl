@@ -54,3 +54,5 @@
 {"date":"2026-11-30T08:05:40.084Z","claudeVersion":"2.1.332","plugin":"flowstate","pluginVersion":"2.19.0","model":"sonnet","case":"overview-fires","runs":3,"passed":3,"passRate":1,"costUsd":0.1101,"errors":[]}
 {"date":"2026-11-30T08:05:40.084Z","claudeVersion":"2.1.332","plugin":"flowstate","pluginVersion":"2.19.0","model":"sonnet","case":"report-fires","runs":3,"passed":3,"passRate":1,"costUsd":0.1092,"errors":[]}
 {"date":"2026-11-30T08:05:40.084Z","claudeVersion":"2.1.332","plugin":"flowstate","pluginVersion":"2.19.0","model":"sonnet","case":"*","casesPassed":7,"casesTotal":7,"passRate":0.9047619047619048,"costUsd":0.7082,"partial":false}
+{"date":"2026-12-07T08:25:03.598Z","claudeVersion":"2.1.334","plugin":"flowstate","pluginVersion":"2.19.0","model":"sonnet","case":"add-learning-fires","runs":1,"passed":0,"passRate":0,"costUsd":0,"errors":["exit 1: Not logged in · Please run /login"]}
+{"date":"2026-12-07T08:25:03.598Z","claudeVersion":"2.1.334","plugin":"flowstate","pluginVersion":"2.19.0","model":"sonnet","case":"*","casesPassed":1,"casesTotal":1,"passRate":0,"costUsd":0,"partial":true}
