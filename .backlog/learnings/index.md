@@ -69,3 +69,12 @@
 | LRN-063 | A server-assigned ID backend keeps the ID out of the stored payload and derives it on read | flowstate, store, github, design | active | 2026-11-07 |
 | LRN-064 | A stub for an external CLI must mirror its global preconditions, not only the happy subcommands | testing, gh, hooks, stubs | active | 2026-11-07 |
 | LRN-065 | Wait for CI on main before pushing a release tag; CLI-spawning suites need an explicit vitest timeout | release, ci, testing, vitest, flowstate | active | 2026-11-07 |
+| LRN-066 | A submodule .git file also points inside the parent .git: check .git/worktrees/, not .git/ | dev-workflow, hooks, read-only-zones, git | active | 2026-11-10 |
+| LRN-067 | Task IDs can exceed three digits in GitHub mode; validate with TSK-\d{3,}, not parseId | flowstate, cli, validation, github | active | 2026-11-13 |
+| LRN-068 | serializeFrontmatter is the single choke point for injected frontmatter keys | flowstate, frontmatter, validation | active | 2026-11-13 |
+| LRN-069 | md-to-adf inline code only pairs single backticks, so backtick fence info strings must reject backticks | atlassian-polish, md-to-adf | active | 2026-11-16 |
+| LRN-070 | flowstate CLI flags live in two tables: COMMAND_HELP and COMMAND_FLAGS | cli, args, flowstate | active | 2026-11-19 |
+| LRN-071 | pnpm build via turbo can fail with Exec format error; run per-package scripts with pnpm -r | tooling, turbo, build | active | 2026-11-22 |
+| LRN-072 | The turbo Exec format error comes from the pnpm wrapper; ./node_modules/.bin/turbo works, and the pre-commit hook breaks too | tooling, turbo, build, pre-commit | active | 2026-11-25 |
+| LRN-073 | Range rename tests need the source file on the base, or git reports A and the test passes vacuously | dev-workflow, git, scan-secrets, testing | active | 2026-11-28 |
+| LRN-074 | Task state commands must share BLOCKABLE_BUCKETS, not BUCKETS.task | flowstate, cli, backlog | active | 2026-12-04 |

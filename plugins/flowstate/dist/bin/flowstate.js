@@ -5,7 +5,7 @@ import { taskCreate } from "../commands/task-create.js";
 import { taskList } from "../commands/task-list.js";
 import { taskMove } from "../commands/task-move.js";
 import { taskBlock } from "../commands/task-block.js";
-import { taskUpdate, parseEvidence } from "../commands/task-update.js";
+import { taskUpdate, parseEvidence, parseSetPairs } from "../commands/task-update.js";
 import { taskUnblock } from "../commands/task-unblock.js";
 import { taskCondense, taskCondenseAll } from "../commands/task-condense.js";
 import { taskCompress } from "../commands/task-compress.js";
@@ -25,10 +25,10 @@ import { learningList } from "../commands/learning-list.js";
 import { learningMove } from "../commands/learning-move.js";
 import { learningUpdate } from "../commands/learning-update.js";
 import { learningCompress } from "../commands/learning-compress.js";
-import { validatePriority, validateComplexity, validateReportType, validateSeverity, validateIdeaDecision, validateReportDecision, validateTitle, } from "../core/types.js";
+import { validatePriority, validateComplexity, validateReportType, validateSeverity, validateIdeaDecision, validateReportDecision, validateTitle, validateSingleLine, validateTaskId, } from "../core/types.js";
 import { BACKLOG_DIR_ENV, envSettingsSnippet, resolveBacklog, resolveSetupTarget, settingsSnippet, } from "../core/paths.js";
 import { InvalidArgumentError } from "../core/errors.js";
-import { parseArgs } from "../core/args.js";
+import { parseArgs, rejectUnknownFlags } from "../core/args.js";
 import { BACKEND_ENV, GITHUB_REPO_ENV, resolveRepo, resolveStore, validateRepo, } from "../core/backend.js";
 import { createGhRunner } from "../core/gh.js";
 import { GithubStore } from "../core/github-store.js";
@@ -91,7 +91,7 @@ const COMMAND_HELP = {
     "task-list": "Usage: flowstate task-list [--status <pending|active|blocked|complete>] [--limit <n>]",
     "task-move": "Usage: flowstate task-move <id> --to <active|complete|pending>",
     "task-block": "Usage: flowstate task-block <id> --reason <text>",
-    "task-update": "Usage: flowstate task-update <id> [--set key=value ...] [--log <message|->] [--check <n[,n...]>] [--evidence <json>]\n  --log -      read the message from stdin; each non-empty line becomes a dated Progress Log bullet\n  --check 1,3  tick acceptance criteria by 1-based index (already ticked: no-op)\n  --evidence '{\"2\":\"pnpm test → exit 0\"}'  attach proof to criteria ticked in the same call; keys must be in --check",
+    "task-update": "Usage: flowstate task-update <id> [--set key=value ...] [--log <message|->] [--check <n[,n...]>] [--evidence <json>]\n  --set tags=a,b  list fields (tags, depends-on) split on commas; an empty value clears them\n  --log -      read the message from stdin; each non-empty line becomes a dated Progress Log bullet\n  --check 1,3  tick acceptance criteria by 1-based index (already ticked: no-op)\n  --evidence '{\"2\":\"pnpm test → exit 0\"}'  attach proof to criteria ticked in the same call; keys must be in --check",
     "task-unblock": "Usage: flowstate task-unblock <id> [--resolution <text>]",
     "task-condense": "Usage: flowstate task-condense <id> | flowstate task-condense --all\n  Trims Notes section and middle Progress Log entries from complete tasks. Idempotent (sets condensed: true).",
     "task-normalize": "Usage: flowstate task-normalize <id>\n  Merges repeated ## Notes sections of a task (any status) into the first one. Idempotent.",
@@ -136,6 +136,43 @@ const SWITCHES = new Set([
     "all",
     "include-archived",
 ]);
+// Each command's flags, mirroring COMMAND_HELP. --json is accepted everywhere.
+const COMMAND_FLAGS = {
+    setup: ["project-name", "dir", "private", "github", "repo"],
+    path: [],
+    "next-id": [],
+    "task-create": ["title", "priority", "tags", "description", "body", "criteria", "source", "depends-on"],
+    "task-list": ["status", "limit"],
+    "task-move": ["to"],
+    "task-block": ["reason"],
+    "task-update": ["set", "log", "check", "evidence"],
+    "task-unblock": ["resolution"],
+    "task-condense": ["all"],
+    "task-normalize": [],
+    "task-compress": ["body"],
+    "task-doctor": ["dry-run"],
+    stats: [],
+    "index-rebuild": ["type"],
+    "idea-create": ["title", "complexity", "body"],
+    "idea-list": ["status", "limit"],
+    "idea-move": ["status", "task-id"],
+    "report-create": ["title", "type", "severity", "body"],
+    "report-list": ["status", "limit"],
+    "report-move": ["status", "task-id"],
+    "learning-create": ["title", "tags", "task", "body"],
+    "learning-search": ["tags", "query", "similar-to", "limit", "body", "scope"],
+    "learning-list": ["status", "include-archived", "all", "scope"],
+    "learning-move": ["to"],
+    "learning-update": ["title", "tags", "body"],
+    "learning-compress": ["body"],
+};
+// Unknown commands skip this check so the switch still reports them as unknown commands.
+function validateFlags(command, flags) {
+    const commandFlags = COMMAND_FLAGS[command];
+    if (commandFlags === undefined)
+        return;
+    rejectUnknownFlags(command, flags, new Set([...commandFlags, "json"]));
+}
 function parseArgsOrExit(args) {
     try {
         return parseArgs(args, SWITCHES);
@@ -263,6 +300,7 @@ async function main() {
     const { flags, flagArrays, positional } = parseArgsOrExit(rest);
     const json = flags["json"] === "true";
     try {
+        validateFlags(command, flags);
         // Resolved once here; commands only ever see the final backlog directory.
         if (command === "setup") {
             const name = flags["project-name"] ?? "Project";
@@ -335,7 +373,7 @@ async function main() {
                 const result = await taskCreate(store, {
                     title: validateTitle(required(flags, "title")),
                     priority: validatePriority(required(flags, "priority")),
-                    tags: flags["tags"] ? flags["tags"].split(",").map((t) => t.trim()) : [],
+                    tags: flags["tags"] ? validateSingleLine("--tags", flags["tags"]).split(",").map((t) => t.trim()) : [],
                     description: body || flags["description"] || "",
                     criteria: parseCriteria(flags["criteria"]),
                     source: flags["source"] ?? "manual",
@@ -384,7 +422,7 @@ async function main() {
                     console.error("Usage: flowstate task-block <id> --reason <text>");
                     process.exit(1);
                 }
-                const result = await taskBlock(store, id, required(flags, "reason"));
+                const result = await taskBlock(store, id, validateSingleLine("--reason", required(flags, "reason")));
                 output(result, json);
                 break;
             }
@@ -394,14 +432,7 @@ async function main() {
                     console.error("Usage: flowstate task-update <id> [--set key=value] [--log msg|-] [--check n,...] [--evidence json]");
                     process.exit(1);
                 }
-                const updates = {};
-                const sets = flagArrays["set"] ?? [];
-                for (const pair of sets) {
-                    const eqIdx = pair.indexOf("=");
-                    if (eqIdx !== -1) {
-                        updates[pair.slice(0, eqIdx).trim()] = pair.slice(eqIdx + 1).trim();
-                    }
-                }
+                const updates = parseSetPairs(flagArrays["set"] ?? []);
                 const log = flags["log"] === "-" ? await readStdin() : flags["log"];
                 const checkCriteria = parseCriteriaIndexes(flags["check"]);
                 const result = await taskUpdate(store, id, updates, log, checkCriteria, parseEvidence(flags["evidence"]));
@@ -526,7 +557,7 @@ async function main() {
                     console.error("Usage: flowstate idea-move <id> --status <approved|discarded>");
                     process.exit(1);
                 }
-                const result = await ideaMove(store, id, validateIdeaDecision(required(flags, "status")), flags["task-id"]);
+                const result = await ideaMove(store, id, validateIdeaDecision(required(flags, "status")), flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined);
                 output(result, json);
                 break;
             }
@@ -566,7 +597,7 @@ async function main() {
                     console.error("Usage: flowstate report-move <id> --status <triaged|discarded>");
                     process.exit(1);
                 }
-                const result = await reportMove(store, id, validateReportDecision(required(flags, "status")), flags["task-id"]);
+                const result = await reportMove(store, id, validateReportDecision(required(flags, "status")), flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined);
                 output(result, json);
                 break;
             }
@@ -574,7 +605,7 @@ async function main() {
                 const body = await getBody(flags);
                 const result = await learningCreate(root, {
                     title: validateTitle(required(flags, "title")),
-                    tags: flags["tags"] ? flags["tags"].split(",").map((t) => t.trim()) : [],
+                    tags: flags["tags"] ? validateSingleLine("--tags", flags["tags"]).split(",").map((t) => t.trim()) : [],
                     body,
                     task: flags["task"],
                 });
@@ -644,7 +675,7 @@ async function main() {
                 const body = flags["body"] ? await getBody(flags) : undefined;
                 const updateInput = {
                     ...(flags["title"] !== undefined ? { title: validateTitle(flags["title"]) } : {}),
-                    ...(flags["tags"] !== undefined ? { tags: flags["tags"].split(",").map((t) => t.trim()) } : {}),
+                    ...(flags["tags"] !== undefined ? { tags: validateSingleLine("--tags", flags["tags"]).split(",").map((t) => t.trim()) } : {}),
                     ...(body !== undefined ? { body } : {}),
                 };
                 const result = await learningUpdate(root, id, updateInput);

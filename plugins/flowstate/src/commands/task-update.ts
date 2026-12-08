@@ -31,6 +31,44 @@ export function parseEvidence(value: string | undefined): Record<number, string>
   return result;
 }
 
+// A key holding ":" or whitespace reads back from YAML as a different key, so "priority:P9=x"
+// would slip past the priority and status guards below (RPT-035).
+const FRONTMATTER_KEY = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+function validateSetKey(key: string): void {
+  if (!FRONTMATTER_KEY.test(key)) {
+    throw new InvalidArgumentError(
+      `Invalid --set key "${key}": use a plain identifier (letters, digits, - or _), e.g. --set priority=P1.`,
+    );
+  }
+}
+
+export function parseSetPairs(pairs: readonly string[]): Record<string, string> {
+  const updates: Record<string, string> = {};
+  for (const pair of pairs) {
+    const eqIdx = pair.indexOf("=");
+    if (eqIdx === -1) {
+      throw new InvalidArgumentError(
+        `Invalid --set value "${pair}": expected key=value, e.g. --set priority=P1.`,
+      );
+    }
+    const key = pair.slice(0, eqIdx).trim();
+    validateSetKey(key);
+    updates[key] = pair.slice(eqIdx + 1).trim();
+  }
+  return updates;
+}
+
+// Every reader treats a non-array as an empty list, so a raw "x,y" string would silently drop
+// the tags (RPT-034); split it the way task-create splits --tags and --depends-on.
+const LIST_FIELDS: ReadonlySet<string> = new Set(["tags", "depends-on"]);
+
+const toList = (value: string): string[] =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
+
 export async function taskUpdate(
   store: BacklogStore,
   id: string,
@@ -45,6 +83,7 @@ export async function taskUpdate(
   }
 
   for (const [key, value] of Object.entries(updates)) {
+    validateSetKey(key);
     if (key === "status" || key === "blocked-by") {
       throw new InvalidArgumentError(
         `Cannot set "${key}" via task-update. Use task-move for status transitions or task-block/task-unblock for blocking.`,
@@ -71,7 +110,7 @@ export async function taskUpdate(
   const fm = { ...task.frontmatter };
 
   for (const [key, value] of Object.entries(updates)) {
-    fm[key] = value;
+    fm[key] = LIST_FIELDS.has(key) ? toList(value) : value;
   }
 
   let body = task.body;

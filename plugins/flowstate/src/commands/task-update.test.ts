@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { taskUpdate, parseEvidence } from "./task-update.js";
+import { taskUpdate, parseEvidence, parseSetPairs } from "./task-update.js";
 import { taskCreate } from "./task-create.js";
 import { setup } from "./setup.js";
+import { taskList } from "./task-list.js";
 import { readEntity } from "../core/fs.js";
 import { FileStore } from "../core/file-store.js";
 
@@ -184,5 +185,69 @@ describe("taskUpdate", () => {
         expect.objectContaining({ name: "InvalidArgumentError" }),
       );
     }
+  });
+});
+
+describe("taskUpdate list fields (RPT-034)", () => {
+  it("stores --set tags=x,y as a YAML list that task-list reads back", async () => {
+    const result = await taskUpdate(new FileStore(tmp), "TSK-001", { tags: "x, y" });
+
+    const content = await readFile(result.path, "utf-8");
+    expect(content).toMatch(/^tags: \[x, y\]$/m);
+    const [task] = await taskList(new FileStore(tmp));
+    expect(task?.tags).toEqual(["x", "y"]);
+  });
+
+  it("stores --set depends-on=TSK-002,TSK-003 as a YAML list", async () => {
+    const result = await taskUpdate(new FileStore(tmp), "TSK-001", {
+      "depends-on": "TSK-002,TSK-003",
+    });
+
+    const content = await readFile(result.path, "utf-8");
+    expect(content).toMatch(/^depends-on: \[TSK-002, TSK-003\]$/m);
+    const fm = (await readEntity(result.path)).frontmatter as Record<string, unknown>;
+    expect(fm["depends-on"]).toEqual(["TSK-002", "TSK-003"]);
+  });
+
+  it("clears a list field when the value is empty", async () => {
+    await taskUpdate(new FileStore(tmp), "TSK-001", { tags: "a" });
+    const result = await taskUpdate(new FileStore(tmp), "TSK-001", { tags: "" });
+
+    const content = await readFile(result.path, "utf-8");
+    expect(content).toMatch(/^tags: \[\]$/m);
+  });
+});
+
+describe("taskUpdate --set key validation (RPT-035)", () => {
+  const taskPath = (): string => join(tmp, "tasks", "pending", "TSK-001-fix-bug.md");
+
+  it("parseSetPairs splits on the first = and trims both sides", () => {
+    expect(parseSetPairs([" priority = P1 ", "title=a=b"])).toEqual({ priority: "P1", title: "a=b" });
+  });
+
+  it("parseSetPairs rejects a pair without =", () => {
+    expect(() => parseSetPairs(["priority"])).toThrow(/Invalid --set value "priority": expected key=value/);
+  });
+
+  it.each(["priority:P9=x", "status:bogus=x", "=x", "two words=x", " =x"])(
+    "parseSetPairs rejects the malformed key in %j",
+    (pair) => {
+      expect(() => parseSetPairs([pair])).toThrow(/Invalid --set key/);
+    },
+  );
+
+  it.each([
+    ["priority:P9", "x"],
+    ["status:bogus", "x"],
+    ["", "x"],
+    ["two words", "x"],
+  ])("taskUpdate rejects the key %j and leaves the task unchanged", async (key, value) => {
+    const before = await readFile(taskPath(), "utf-8");
+
+    await expect(taskUpdate(new FileStore(tmp), "TSK-001", { [key]: value })).rejects.toThrow(
+      /Invalid --set key/,
+    );
+
+    expect(await readFile(taskPath(), "utf-8")).toBe(before);
   });
 });

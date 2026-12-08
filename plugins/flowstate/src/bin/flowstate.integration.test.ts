@@ -417,6 +417,75 @@ describe("CLI integration", () => {
     });
   });
 
+  describe("unknown flags (RPT-030)", () => {
+    function runRaw(...args: string[]): ReturnType<typeof spawnSync> & { stderr: string } {
+      return spawnSync("node", [CLI, ...args], { cwd: tmp, encoding: "utf-8", env: cleanEnv() }) as ReturnType<typeof spawnSync> & { stderr: string };
+    }
+
+    it("task-create --tag exits 1, names the flag and writes nothing", async () => {
+      run("setup", "--project-name", "IntTest");
+      const result = runRaw("task-create", "--title", "z", "--priority", "P2", "--tag", "cli", "--depends", "TSK-001");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Unknown flags for task-create: --tag, --depends\./);
+      expect(result.stderr).toMatch(/Accepted flags: .*--tags.*--depends-on/);
+      const files = (await readdir(join(tmp, ".backlog/tasks/pending"))).filter((f) => f.startsWith("TSK-"));
+      expect(files).toEqual([]);
+    });
+
+    it("task-update --tick exits 1 and leaves the task unchanged", async () => {
+      run("setup", "--project-name", "IntTest");
+      const created = runJson("task-create", "--title", "Tick me", "--priority", "P2", "--criteria", '["One"]') as { path: string };
+      const before = await readFile(created.path, "utf-8");
+      const result = runRaw("task-update", "TSK-001", "--tick", "1");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Unknown flag for task-update: --tick\. Accepted flags: .*--check/);
+      expect(await readFile(created.path, "utf-8")).toBe(before);
+    });
+
+    it.each([["priority"], ["priority:P9=x"], ["status:bogus=x"]])(
+      "task-update --set %j exits 1 and leaves the task unchanged (RPT-035)",
+      async (pair) => {
+        run("setup", "--project-name", "IntTest");
+        const created = runJson("task-create", "--title", "Set me", "--priority", "P2") as { path: string };
+        const before = await readFile(created.path, "utf-8");
+        const result = runRaw("task-update", "TSK-001", "--set", pair);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toMatch(/Invalid --set (value|key)/);
+        expect(await readFile(created.path, "utf-8")).toBe(before);
+      },
+    );
+
+    it("reports the error as JSON under --json true", () => {
+      run("setup", "--project-name", "IntTest");
+      const result = runRaw("task-list", "--state", "active", "--json", "true");
+      expect(result.status).toBe(1);
+      expect(JSON.parse(result.stderr) as { error: string }).toEqual({
+        error: expect.stringMatching(/Unknown flag for task-list: --state\./) as unknown as string,
+      });
+    });
+
+    it("rejects an unknown flag on setup before creating anything", async () => {
+      const result = runRaw("setup", "--project", "X");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Unknown flag for setup: --project\./);
+      await expect(readdir(join(tmp, ".backlog"))).rejects.toThrow();
+    });
+
+    it("rejects an unknown flag on a command that takes no flags", () => {
+      run("setup", "--project-name", "IntTest");
+      const result = runRaw("stats", "--verbose", "true");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Unknown flag for stats: --verbose\. Accepted flags: --json\./);
+    });
+
+    it("still reports an unknown command as such", () => {
+      run("setup", "--project-name", "IntTest");
+      const result = runRaw("bogus", "--x", "1");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Unknown command: bogus/);
+    });
+  });
+
   describe("--limit (RPT-017)", () => {
     const LIST_COMMANDS = ["task-list", "idea-list", "report-list", "learning-search"] as const;
 
@@ -439,6 +508,91 @@ describe("CLI integration", () => {
       run("task-create", "--title", "B", "--priority", "P2", "--description", "x");
       expect(runJson("task-list", "--limit", "1")).toHaveLength(1);
       expect(runJson("task-list", "--limit", "5")).toHaveLength(2);
+    });
+  });
+
+  describe("flag values that would inject frontmatter keys (RPT-028)", () => {
+    const fail = (...args: string[]) =>
+      spawnSync("node", [CLI, ...args], { cwd: tmp, encoding: "utf-8", env: cleanEnv() });
+
+    it.each([
+      ["report-move", "report-create", ["--type", "bug", "--severity", "low"], ".backlog/reports/pending/RPT-001-r.md", "RPT-001"],
+      ["idea-move", "idea-create", ["--complexity", "low"], ".backlog/ideas/pending/PLN-001-r.md", "PLN-001"],
+    ])("%s rejects a --task-id holding a newline and leaves the file unchanged", async (move, create, extra, file, id) => {
+      run("setup", "--project-name", "IntTest");
+      run(create, "--title", "r", ...extra, "--body", "x");
+      const path = join(tmp, file);
+      const before = await readFile(path, "utf-8");
+
+      const status = move === "report-move" ? "triaged" : "approved";
+      const result = fail(move, id, "--status", status, "--task-id", "TSK-001\nseverity: critical");
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Invalid --task-id/);
+      expect(await readFile(path, "utf-8")).toBe(before);
+    });
+
+    it.each([
+      ["report-move", "report-create", ["--type", "bug", "--severity", "low"], ".backlog/reports/pending/RPT-001-r.md", "RPT-001", "triaged"],
+      ["idea-move", "idea-create", ["--complexity", "low"], ".backlog/ideas/pending/PLN-001-r.md", "PLN-001", "approved"],
+    ])("%s rejects a --task-id that is not a task ID", async (move, create, extra, file, id, status) => {
+      run("setup", "--project-name", "IntTest");
+      run(create, "--title", "r", ...extra, "--body", "x");
+      const path = join(tmp, file);
+      const before = await readFile(path, "utf-8");
+
+      const result = fail(move, id, "--status", status, "--task-id", "banana");
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Invalid --task-id: "banana"\. Use a task ID like TSK-001/);
+      expect(await readFile(path, "utf-8")).toBe(before);
+    });
+
+    it("report-move still records a valid --task-id", async () => {
+      run("setup", "--project-name", "IntTest");
+      run("report-create", "--title", "r", "--type", "bug", "--severity", "low", "--body", "x");
+      run("report-move", "RPT-001", "--status", "triaged", "--task-id", "TSK-001");
+      const content = await readFile(join(tmp, ".backlog/reports/complete/RPT-001-r.md"), "utf-8");
+      expect(content).toContain("task-id: TSK-001\n");
+      expect(content).toContain("severity: low\n");
+    });
+
+    it("task-block rejects a --reason holding a newline and leaves the task unchanged", async () => {
+      run("setup", "--project-name", "IntTest");
+      run("task-create", "--title", "t", "--priority", "P3", "--description", "x");
+      const path = join(tmp, ".backlog/tasks/pending/TSK-001-t.md");
+      const before = await readFile(path, "utf-8");
+
+      const result = fail("task-block", "TSK-001", "--reason", "waiting\npriority: P1");
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Invalid --reason: it must be a single line/);
+      expect(await readFile(path, "utf-8")).toBe(before);
+    });
+
+    it.each([
+      ["task-create", ["--title", "t", "--priority", "P3", "--description", "x"], ".backlog/tasks/pending"],
+      ["learning-create", ["--title", "t", "--body", "x"], ".backlog/learnings"],
+    ])("%s rejects --tags holding a newline and writes nothing", async (command, extra, dir) => {
+      run("setup", "--project-name", "IntTest");
+      const result = fail(command, ...extra, "--tags", "a\npriority: P1");
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Invalid --tags: it must be a single line/);
+      expect((await readdir(join(tmp, dir))).filter((f) => /^(TSK|LRN)-/.test(f))).toEqual([]);
+    });
+
+    it("learning-update rejects --tags holding a newline and keeps the old tags", async () => {
+      run("setup", "--project-name", "IntTest");
+      run("learning-create", "--title", "Old title", "--tags", "x", "--body", "x");
+      const path = join(tmp, ".backlog/learnings/LRN-001-old-title/index.md");
+      const before = await readFile(path, "utf-8");
+
+      const result = fail("learning-update", "LRN-001", "--tags", "y\nstatus: archived");
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/Invalid --tags: it must be a single line/);
+      expect(await readFile(path, "utf-8")).toBe(before);
     });
   });
 
