@@ -30,7 +30,9 @@ export function detectScopeFromFiles(files, readPackageName) {
     const seen = new Set();
     for (const file of files) {
         const parts = file.split("/");
-        if (parts.length < 2)
+        // A scope needs <workspace>/<package>/<file>; a file directly under the
+        // workspace dir (apps/README.md) belongs to no package.
+        if (parts.length < 3)
             continue;
         const top = parts[0];
         const name = parts[1];
