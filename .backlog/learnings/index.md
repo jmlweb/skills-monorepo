@@ -78,3 +78,4 @@
 | LRN-072 | The turbo Exec format error comes from the pnpm wrapper; ./node_modules/.bin/turbo works, and the pre-commit hook breaks too | tooling, turbo, build, pre-commit | active | 2026-11-25 |
 | LRN-073 | Range rename tests need the source file on the base, or git reports A and the test passes vacuously | dev-workflow, git, scan-secrets, testing | active | 2026-11-28 |
 | LRN-074 | Task state commands must share BLOCKABLE_BUCKETS, not BUCKETS.task | flowstate, cli, backlog | active | 2026-12-04 |
+| LRN-075 | pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc | tooling, build, turbo | active | 2026-12-10 |

@@ -76,6 +76,15 @@ describe("detectScopeFromFiles", () => {
     expect(detectScopeFromFiles(["apps/"], noopReader)).toEqual([]);
   });
 
+  it.each(["apps", "packages", "plugins"])(
+    "ignores a file directly under %s/ (no package directory)",
+    (workspaceDir) => {
+      expect(
+        detectScopeFromFiles([`${workspaceDir}/README.md`], noopReader),
+      ).toEqual([]);
+    },
+  );
+
   it("uses unscoped package names as-is", () => {
     const reader = readerFromMap({ "packages/bare": "bare-lib" });
     expect(
@@ -165,6 +174,19 @@ describe("detectScope (combined)", () => {
   it("falls back to branch when no workspace files are touched", () => {
     const result = detectScope(
       ["README.md", "scripts/x.ts"],
+      "feature/auth-flow",
+      noopReader,
+    );
+    expect(result).toEqual({
+      scopes: ["auth"],
+      suggested: "auth",
+      source: "branch",
+    });
+  });
+
+  it("falls back to branch when only a file directly under apps/ is staged", () => {
+    const result = detectScope(
+      ["apps/README.md"],
       "feature/auth-flow",
       noopReader,
     );
