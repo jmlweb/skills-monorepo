@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 13 |
+| Pending | 15 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 92 |
@@ -30,6 +30,8 @@
 | TSK-104 | Fix: lossy-scan treats hardBreak as safe but md-to-adf never emits one | P3 | atlassian-polish, adf | 2026-12-07 |
 | TSK-105 | Fix: md-to-adf bare-URL linker keeps autolink angle brackets and cuts URLs at a closing parenthesis | P4 | atlassian-polish, md-to-adf | 2026-12-10 |
 | TSK-106 | Fix: task-create --source and report-move/idea-move --task-id store links to entities that do not exist | P4 | flowstate, cli, validation | 2026-12-10 |
+| TSK-107 | Fix: md-to-adf nests headings, rules, tables, checklists and blockquotes inside a blockquote | P3 | atlassian-polish, md-to-adf, adf | 2026-12-13 |
+| TSK-108 | Fix: task-update --set depends-on stores non-ID values and self-references | P4 | flowstate, cli, validation | 2026-12-13 |
 
 ## Recently Completed
 
