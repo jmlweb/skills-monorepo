@@ -79,3 +79,4 @@
 | LRN-073 | Range rename tests need the source file on the base, or git reports A and the test passes vacuously | dev-workflow, git, scan-secrets, testing | active | 2026-11-28 |
 | LRN-074 | Task state commands must share BLOCKABLE_BUCKETS, not BUCKETS.task | flowstate, cli, backlog | active | 2026-12-04 |
 | LRN-075 | pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc | tooling, build, turbo | active | 2026-12-10 |
+| LRN-076 | git symbolic-ref reads the branch on an unborn HEAD | git, dev-workflow | active | 2026-12-13 |

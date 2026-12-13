@@ -88,7 +88,32 @@ export function getRangeDiff(cwd: string, range: string): string {
   ]);
 }
 
+// symbolic-ref reads the branch HEAD points at even before the first commit,
+// where `rev-parse --abbrev-ref HEAD` fails. With -q it exits 1 silently on a
+// detached HEAD; any other failure (no repository, broken git) still throws.
+const DETACHED_HEAD_EXIT_STATUS = 1;
+
 export function getCurrentBranch(cwd: string): string {
-  const out = runGit(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]).trim();
-  return out === "HEAD" ? "" : out;
+  try {
+    return execFileSync(
+      "git",
+      [...PINNED_CONFIG, "symbolic-ref", "--short", "-q", "HEAD"],
+      {
+        cwd,
+        encoding: "utf-8",
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    ).trim();
+  } catch (err) {
+    if (exitStatusOf(err) === DETACHED_HEAD_EXIT_STATUS) return "";
+    const message = err instanceof Error ? err.message : String(err);
+    throw new GitError(`git symbolic-ref --short -q HEAD failed: ${message}`);
+  }
+}
+
+function exitStatusOf(err: unknown): number | null {
+  if (typeof err !== "object" || err === null || !("status" in err)) {
+    return null;
+  }
+  return typeof err.status === "number" ? err.status : null;
 }

@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { detectPackages } from "../commands/detect-packages.js";
 import { detectScope } from "../commands/detect-scope.js";
 import { scanSecrets } from "../commands/scan-secrets.js";
-import { InvalidArgumentError } from "./errors.js";
+import { GitError, InvalidArgumentError } from "./errors.js";
 import {
+  getCurrentBranch,
   getRangeDiff,
   getRangeFiles,
   getStagedDiff,
@@ -303,5 +304,47 @@ describe("renamed and copied files", () => {
         : null,
     );
     expect(packages.map((p) => p.name)).toEqual(["foo"]);
+  });
+});
+
+describe("current branch", () => {
+  it("returns the branch name on a checked-out branch", () => {
+    expect(getCurrentBranch(repo)).toBe("feat/range");
+  });
+
+  it("returns an empty branch on a detached HEAD", () => {
+    git("checkout", "--detach");
+    expect(getCurrentBranch(repo)).toBe("");
+  });
+
+  it("throws GitError outside a repository", async () => {
+    const outside = await mkdtemp(join(tmpdir(), "dev-workflow-no-repo-"));
+    try {
+      expect(() => getCurrentBranch(outside)).toThrow(GitError);
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("repository with no commits yet", () => {
+  beforeEach(async () => {
+    await rm(repo, { recursive: true, force: true });
+    repo = await mkdtemp(join(tmpdir(), "dev-workflow-unborn-"));
+    git("init", "-b", "main");
+    git("checkout", "-b", "feat/login");
+  });
+
+  it("returns the unborn branch name", () => {
+    expect(getCurrentBranch(repo)).toBe("feat/login");
+  });
+
+  it("detects a scope from staged files and the unborn branch", async () => {
+    await write("a.txt", "a\n");
+    git("add", "a.txt");
+
+    const result = detectScope(getStagedFiles(repo), getCurrentBranch(repo), () => null);
+    expect(result.source).toBe("branch");
+    expect(result.suggested).toBe("login");
   });
 });
