@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 15 |
+| Pending | 17 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 92 |
@@ -32,6 +32,8 @@
 | TSK-106 | Fix: task-create --source and report-move/idea-move --task-id store links to entities that do not exist | P4 | flowstate, cli, validation | 2026-12-10 |
 | TSK-107 | Fix: md-to-adf nests headings, rules, tables, checklists and blockquotes inside a blockquote | P3 | atlassian-polish, md-to-adf, adf | 2026-12-13 |
 | TSK-108 | Fix: task-update --set depends-on stores non-ID values and self-references | P4 | flowstate, cli, validation | 2026-12-13 |
+| TSK-109 | Fix: prune-tests coverage step crashes for node:test projects because the coverage directory is never created | P3 | code-hygiene, prune-tests | 2026-12-16 |
+| TSK-110 | Fix: release.yml picks the wrong previous tag for prerelease and older-line releases and publishes empty notes | P4 | ci, release | 2026-12-16 |
 
 ## Recently Completed
 
