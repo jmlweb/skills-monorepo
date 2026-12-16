@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -304,6 +304,43 @@ describe("renamed and copied files", () => {
         : null,
     );
     expect(packages.map((p) => p.name)).toEqual(["foo"]);
+  });
+});
+
+describe("files whose type changed from symlink to regular file", () => {
+  const secretLine = `export const key = "${fakeStripeKey}";\n`;
+  const scanStaged = () => scanSecrets(getStagedFiles(repo), getStagedDiff(repo));
+  const scanRange = () =>
+    scanSecrets(getRangeFiles(repo, "main...HEAD"), getRangeDiff(repo, "main...HEAD"));
+
+  // git reports the replacement with status T, not M, so it needs its own filter letter.
+  async function replaceSymlinkWithSecretFile(): Promise<void> {
+    await symlink("README.md", join(repo, "config.ts"));
+    git("add", "config.ts");
+    git("commit", "-m", "link config");
+    git("branch", "-f", "main", "HEAD");
+    await unlink(join(repo, "config.ts"));
+    await write("config.ts", secretLine);
+    git("add", "config.ts");
+  }
+
+  it("flags a secret in a staged symlink replaced by a regular file", async () => {
+    await replaceSymlinkWithSecretFile();
+
+    expect(getStagedFiles(repo)).toEqual(["config.ts"]);
+    expect(scanStaged().findings).toEqual([
+      expect.objectContaining({ file: "config.ts", line: 1, pattern: "stripe live key" }),
+    ]);
+  });
+
+  it("flags a secret in a symlink replaced by a regular file across a range", async () => {
+    await replaceSymlinkWithSecretFile();
+    git("commit", "-m", "replace link");
+
+    expect(getRangeFiles(repo, "main...HEAD")).toEqual(["config.ts"]);
+    expect(scanRange().findings).toEqual([
+      expect.objectContaining({ file: "config.ts", line: 1, pattern: "stripe live key" }),
+    ]);
   });
 });
 

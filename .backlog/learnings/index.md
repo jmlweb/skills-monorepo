@@ -80,3 +80,4 @@
 | LRN-074 | Task state commands must share BLOCKABLE_BUCKETS, not BUCKETS.task | flowstate, cli, backlog | active | 2026-12-04 |
 | LRN-075 | pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc | tooling, build, turbo | active | 2026-12-10 |
 | LRN-076 | git symbolic-ref reads the branch on an unborn HEAD | git, dev-workflow | active | 2026-12-13 |
+| LRN-077 | git reports symlink-to-file replacement as T, not M | dev-workflow, security, git | active | 2026-12-16 |
