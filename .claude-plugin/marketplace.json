@@ -38,7 +38,7 @@
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
       "description": "Git and GitHub workflow tools — commits, changesets, PR creation and reviews, CI triage, and a read-only zones hook.",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "keywords": [
         "documentation",
         "workflow",
