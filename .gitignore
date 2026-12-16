@@ -19,3 +19,6 @@ node_modules/
 
 # Tier-2 routing eval run output
 plugins/*/evals/results/
+
+# registry.test.ts stages a non-temp registry here; a crashed run can leave one behind
+plugins/flowstate/.tmp-registry-*/

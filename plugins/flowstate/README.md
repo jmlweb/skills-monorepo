@@ -140,7 +140,7 @@ Use `/reload-plugins` after making changes.
 |---------|-------------|
 | `/flowstate:add-task` | Groom a request into a task: one round of proposals (title, criteria, priority, tags, dependencies) where *"yes"* accepts all |
 | `/flowstate:next-task` | Recommends what to start — scored by priority, unblocked status and what it unblocks. Labels each row Automatable, Needs review or Blocked, and suggests a parallel-safe group of up to 3 Automatable tasks when they don't overlap |
-| `/flowstate:start-task` | Pending → active. Surfaces relevant learnings, active tasks and known bugs first |
+| `/flowstate:start-task` | Pending → active. Surfaces relevant learnings, active tasks and known bugs first. Given a description instead of an ID, it creates the task and starts it in one step |
 | `/flowstate:log-progress` | Dated progress entries + ticks criteria **with evidence**. Handy before `/clear` |
 | `/flowstate:complete-task` | Re-runs the evidence for every ticked criterion, extracts learnings, then moves the task to done |
 | `/flowstate:block-task` | Block a task with a documented reason; suggests alternatives |
@@ -169,9 +169,9 @@ Use `/reload-plugins` after making changes.
 
 | Command | Description |
 |---------|-------------|
-| `/flowstate:add-learning` | Record a non-obvious insight discovered while working |
+| `/flowstate:add-learning` | Record a non-obvious insight discovered while working. The CLI refuses a learning whose title repeats an existing one, so the same lesson is updated instead of filed twice |
 | `/flowstate:learnings` | Browse and search past insights |
-| 🙋 `/flowstate:condense-learnings` | Dedupe, normalize tags, archive stale entries, compress the rest. Runs in an isolated subagent |
+| 🙋 `/flowstate:condense-learnings` | Dedupe, normalize tags, archive stale entries (with how often each learning was actually surfaced as evidence), compress the rest. Runs in an isolated subagent |
 | 🙋 `/flowstate:retro` | Review a session, rank its mistakes, and file approved fixes as check tasks, `AGENTS.md` proposals, or learnings |
 
 ### 🌐 Shared learnings
@@ -188,7 +188,13 @@ To opt out, set `FLOWSTATE_SHARED=off` in `.claude/settings.local.json`, or in `
 { "env": { "FLOWSTATE_SHARED": "off" } }
 ```
 
-A registered backlog that has moved or been unmounted is skipped with a warning on stderr, and its entry stays in the registry. Delete the line by hand to forget it.
+A registered backlog that has moved or been unmounted is skipped with a warning on stderr, and its entry stays in the registry. Backlogs in temp directories and agent worktrees (`.claude/worktrees/`) are never registered. To forget entries that are gone, run `flowstate registry-prune` with every disk mounted (`--dry-run true` lists them first).
+
+### 📈 Do learnings get used?
+
+Every time a learning reaches a session, flowstate appends one line to a user-level log (`$XDG_CONFIG_HOME/flowstate/usage.jsonl`, falling back to `~/.config/flowstate/usage.jsonl`): the date, the backlog, the learning ID, and whether a search or a failed command surfaced it. Nothing else is recorded, and nothing leaves the machine. `flowstate learning-usage` lists every active learning with its counts, least used first, and `/flowstate:condense-learnings` reads it before archiving anything.
+
+To turn the log off, set `FLOWSTATE_USAGE=off` the same way as `FLOWSTATE_SHARED` above.
 
 ---
 
@@ -239,10 +245,12 @@ Ticking an acceptance criterion records *how you know*:
 
 | When | What happens |
 |------|--------------|
-| A test command (`vitest`, `jest`, `pytest`, `pnpm test`…) exits non-zero (`PostToolUseFailure`) | Claude is nudged to consider `/flowstate:report` |
+| A session starts in a project with a backlog (`SessionStart`) | Claude is told the backlog's counts and reminded to capture non-obvious discoveries. Silent in projects without a backlog |
+| Any Bash command exits non-zero (`PostToolUseFailure`) | If the command and its error match a learning already in the backlog, Claude is shown that learning's ID, title and file, so a known problem is read instead of rediscovered |
+| A test command (`vitest`, `jest`, `pytest`, `pnpm test`…) fails and no learning matches | Claude is nudged to consider `/flowstate:report` |
 | Before a `git commit` while tasks are active (`PreToolUse`) | Claude sees the active tasks and considers `/flowstate:complete-task` |
 
-> Hooks need `jq` on your `PATH`. Both add context to Claude's conversation and never block the tool call. In [GitHub mode](#-github-mode) the commit reminder asks the CLI for the active issues and stays silent if `gh` cannot answer.
+> Hooks need `jq` on your `PATH`. All of them add context to Claude's conversation and never block the tool call. The learning match is deliberately strict (most of the error's distinctive words must appear in one learning, including its title or tags), so an everyday `No such file` stays quiet. In [GitHub mode](#-github-mode) the commit reminder asks the CLI for the active issues and stays silent if `gh` cannot answer.
 
 ### ⚡ Parallel execution
 
@@ -326,7 +334,8 @@ flowstate/
 ├── shared/                   # prose shared by skills (grilling, templates)
 ├── hooks/
 │   ├── hooks.json            # event handlers
-│   ├── on-test-failure.sh    # suggests /flowstate:report
+│   ├── session-start.sh      # backlog counts + capture reminder
+│   ├── on-bash-failure.sh    # names the learning a failure matches
 │   └── pre-commit-reminder.sh
 ├── src/                      # TypeScript source
 │   ├── bin/flowstate.ts      # CLI entry point
@@ -342,7 +351,7 @@ The plugin follows a clear separation of concerns:
 
 - **Skills** (markdown) handle orchestration — they tell Claude *what* to do
 - **CLI** (TypeScript) handles mutations — it *does* the file operations deterministically (or the `gh` calls, in [GitHub mode](#-github-mode); skills never call `gh` themselves)
-- **Hooks** handle proactive triggers — they fire on events like test failures
+- **Hooks** handle proactive triggers — they fire on session start, failed commands and commits
 
 ```mermaid
 flowchart LR
@@ -440,6 +449,10 @@ The skills shell out to a small CLI (`dist/bin/flowstate.js`). Run `flowstate --
 | `learning-search` | `--query <text>` | — | Keyword search across title and body, scored deterministically |
 | `learning-search` | `--scope <local\|all>` | `all` | `local` reads this backlog only. `all` also reads registered sibling backlogs; each result carries `backlog` (path) and `source` (last text column) |
 | `learning-list` | `--scope <local\|all>` | `all` | Same meaning as for `learning-search` |
+| `learning-create` | `--force true` | `false` | Without it, a title that shares half or more of its words (and at least three) with an active learning exits 1 and names the duplicate. Weaker matches come back under `similar` |
+| `learning-match` | `--text <text\|->` | — | Returns the learning that explains a failure text, or nothing. `-` reads stdin; the failure hook uses it |
+| `learning-usage` | — | — | Per-learning `surfaced` / `matched` counts and `lastSurfaced`, least used first |
+| `registry-prune` | `--dry-run true` | `false` | Drops missing, temporary and repeated backlogs from the shared registry. Works from any directory |
 | `task-update` | `--evidence '{"2":"pnpm test → exit 0"}'` | — | JSON object keyed by criterion number; written as an inline `— evidence: … (date)` suffix. Every key must also be in `--check` |
 | `task-move` | `--to complete` | — | Reports ticked criteria without evidence (`unverifiedCriteria` in `--json true`). Warning only; exit code stays 0 |
 

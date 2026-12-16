@@ -996,3 +996,78 @@ describe("shared learnings across backlogs", () => {
     expect(result.stderr).toMatch(/FLOWSTATE_SHARED=off/);
   });
 });
+
+describe("learning dedupe, failure matching and usage", () => {
+  const TITLE = "pnpm build via turbo can fail with Exec format error";
+  const FAILURE =
+    "pnpm build\nExit code 1\n x unable to spawn child process: Exec format error (os error 8)\n turbo run failed";
+
+  function seed(): void {
+    run("setup", "--project-name", "IntTest");
+    run("learning-create", "--title", TITLE, "--tags", "build,turbo", "--body", "turbo cannot spawn the child process");
+  }
+
+  it("learning-create exits 1 on a duplicate title and creates it with --force", () => {
+    seed();
+    const again = `${TITLE} on the Linux box`;
+    const refused = spawnSync("node", [CLI, "learning-create", "--title", again, "--body", "x", "--json", "true"], {
+      cwd: tmp,
+      encoding: "utf-8",
+      env: cleanEnv(),
+    });
+    expect(refused.status).toBe(1);
+    expect(JSON.parse(refused.stderr).error).toMatch(/^Duplicate of LRN-001 /);
+
+    const forced = runJson("learning-create", "--title", again, "--body", "x", "--force") as {
+      id: string;
+      similar: { id: string }[];
+    };
+    expect(forced.id).toBe("LRN-002");
+    expect(forced.similar.map((s) => s.id)).toEqual(["LRN-001"]);
+  });
+
+  it("learning-match reads the failure text from stdin and prints the matching learning", () => {
+    seed();
+    const out = execFileSync("node", [CLI, "learning-match", "--text", "-", "--json", "true"], {
+      cwd: tmp,
+      encoding: "utf-8",
+      input: FAILURE,
+      env: cleanEnv(),
+    });
+    expect(JSON.parse(out)).toEqual([expect.objectContaining({ id: "LRN-001", title: TITLE })]);
+    expect(runJson("learning-match", "--text", "ls: /missing: No such file or directory")).toEqual([]);
+  });
+
+  it("learning-usage counts searches and matches, but not --similar-to probes", () => {
+    seed();
+    run("learning-search", "--tags", "turbo");
+    run("learning-search", "--similar-to", "turbo exec format", "--scope", "local");
+    run("learning-match", "--text", FAILURE);
+    expect(runJson("learning-usage")).toEqual([
+      expect.objectContaining({ id: "LRN-001", surfaced: 2, matched: 1 }),
+    ]);
+  });
+
+  it("FLOWSTATE_USAGE=off records nothing", () => {
+    seed();
+    execFileSync("node", [CLI, "learning-search", "--tags", "turbo"], {
+      cwd: tmp,
+      encoding: "utf-8",
+      env: cleanEnv({ FLOWSTATE_USAGE: "off" }),
+    });
+    expect(runJson("learning-usage")).toEqual([
+      expect.objectContaining({ id: "LRN-001", surfaced: 0, lastSurfaced: "never" }),
+    ]);
+  });
+
+  it("registry-prune runs without a backlog and reports what it removed", async () => {
+    await mkdir(join(xdgConfigHome, "flowstate"), { recursive: true });
+    await writeFile(join(xdgConfigHome, "flowstate", "backlogs"), "/nonexistent/project/.backlog\n");
+    const dry = runJson("registry-prune", "--dry-run") as { removed: unknown[] };
+    expect(dry.removed).toEqual([{ path: "/nonexistent/project/.backlog", reason: "missing" }]);
+    expect(await readFile(join(xdgConfigHome, "flowstate", "backlogs"), "utf-8")).not.toBe("");
+
+    runJson("registry-prune");
+    expect(await readFile(join(xdgConfigHome, "flowstate", "backlogs"), "utf-8")).toBe("");
+  });
+});

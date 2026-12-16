@@ -6,6 +6,7 @@ import {
   type LearningScope,
   type LearningSource,
 } from "../core/registry.js";
+import { STOPWORDS } from "../core/similarity.js";
 import type { LearningFrontmatter } from "../core/types.js";
 
 export interface LearningSearchInput {
@@ -30,13 +31,6 @@ export interface LearningSearchResult {
   readonly backlog: string;
   readonly source: string;
 }
-
-const STOPWORDS = new Set([
-  "a", "an", "the", "in", "on", "at", "to", "for", "of", "with", "by",
-  "from", "as", "is", "it", "and", "or", "not", "be", "if", "so", "no", "up",
-  "add", "fix", "update", "implement", "create", "remove", "change", "set",
-  "use", "make", "ensure", "support", "handle", "move", "run", "get", "check",
-]);
 
 export async function learningSearch(
   root: string,

@@ -37,6 +37,10 @@ export declare class MetadataBlockError extends Error {
     readonly issueNumber: number;
     constructor(issueNumber: number, detail: string);
 }
+export declare class DuplicateLearningError extends Error {
+    readonly duplicateId: string;
+    constructor(duplicateId: string, duplicateTitle: string, similarity: number);
+}
 export declare class RegistryReadError extends Error {
     constructor(path: string, cause: unknown);
 }

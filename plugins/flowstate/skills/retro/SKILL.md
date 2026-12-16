@@ -82,7 +82,7 @@ BODY
 
 - Phrase `{{TITLE}}` without `"`, `$` or backticks: it sits inside double quotes.
 - Bugs or findings: `report-create --title ... --type <bug|finding|improvement|security> --severity <level> --body -`.
-- Learnings: first run `learning-search --similar-to "{{TITLE}}" --tags "{{TAGS}}" --limit 5 --scope local --json true`. Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. A top score of 5 or more means a duplicate: report the existing LRN and skip. Otherwise run `learning-create --title ... --tags ... --body -`.
+- Learnings: run `learning-create --title "{{TITLE}}" --tags "{{TAGS}}" --body -`. Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. The CLI dedupes by title: on exit 1 with `Duplicate of LRN-{{ID}}`, report the existing LRN and skip.
 - AGENTS.md edits and `~/.claude/rules/` proposals: print the approved diff or text for the user to apply (this skill has no write tools).
 
 Done when: each approved item printed an ID or a diff, or was reported as a duplicate.

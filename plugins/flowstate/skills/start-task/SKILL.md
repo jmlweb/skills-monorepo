@@ -1,7 +1,7 @@
 ---
 name: start-task
 description: Moves a task from pending to active, surfaces relevant learnings, and begins implementation. Use when the user says "start task", "begin working on", "pick up task", or "work on TSK-XXX". Not for choosing which task (use next-task).
-argument-hint: [task ID or number]
+argument-hint: [task ID, number, or a description of new work]
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
 model: haiku
 ---
@@ -10,7 +10,7 @@ model: haiku
 
 ## Arguments
 
-Task identifier (optional): $ARGUMENTS — accepts `TSK-001`, `001`, or `1`.
+Task identifier or description (optional): $ARGUMENTS — accepts `TSK-001`, `001`, `1`, or free text describing work that has no task yet.
 
 ## Prerequisites
 
@@ -20,11 +20,21 @@ Resolve the backlog directory: run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowsta
 
 ### 1. Identify Task
 
-If `$ARGUMENTS` provided, find the matching task in `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" task-list --status pending --json true` and read the file at its `path`. If it is not there but is listed by `task-list --status active --json true`, the task is already started — skip Step 4 (no move) and go to Step 5. If found nowhere, say so and stop.
+`$ARGUMENTS` is an ID when it is `TSK-` plus digits, or digits alone; anything else is free text, and the work has no task yet. Create one without asking, then continue from Step 3 with the new ID:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" task-create --title "{{TITLE}}" --priority P2 --tags "{{TAGS}}" --criteria '{{CRITERIA_JSON}}' --source manual --body - <<'BODY'
+{{DESCRIPTION}}
+BODY
+```
+
+Derive a short `{{TITLE}}`, 1-3 `{{TAGS}}` and 2-4 testable criteria from the text and the conversation. Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. `{{CRITERIA_JSON}}` is a JSON array of strings inside single quotes: phrase each criterion without `'`, `"` or `\`.
+
+If `$ARGUMENTS` is an ID, find the matching task in `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" task-list --status pending --json true` and read the file at its `path`. If it is not there but is listed by `task-list --status active --json true`, the task is already started — skip Step 4 (no move) and go to Step 5. If found nowhere, say so and stop.
 
 If no argument, list all pending non-blocked tasks and ask which to start.
 
-Done when: one task file is resolved, or the skill has stopped.
+Done when: one task file is resolved or created, or the skill has stopped.
 
 ### 2. Validate
 

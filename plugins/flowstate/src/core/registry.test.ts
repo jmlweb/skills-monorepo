@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   canonicalBacklogPath,
+  isEphemeralPath,
   isSharedEnabled,
   learningSources,
+  pruneRegistry,
   readRegistry,
   registerBacklog,
   registryPath,
@@ -95,6 +97,88 @@ describe("registerBacklog", () => {
     await registerBacklog(root, env);
     await registerBacklog(join(alias, ".backlog"), env);
     expect(await readRegistry(env)).toHaveLength(1);
+  });
+});
+
+describe("isEphemeralPath", () => {
+  it("is true under a temp root or an agent worktree, false for a project", () => {
+    expect(isEphemeralPath(join(tmpdir(), "x", ".backlog"))).toBe(true);
+    expect(isEphemeralPath("/private/tmp/claude-501/scratchpad/ks/.backlog")).toBe(true);
+    expect(isEphemeralPath("/Users/me/projects/app/.claude/worktrees/agent-a1/.backlog")).toBe(true);
+    expect(isEphemeralPath("/Users/me/projects/app/.backlog")).toBe(false);
+    expect(isEphemeralPath("/Users/me/tmpfiles/.backlog")).toBe(false);
+  });
+});
+
+// The skip only applies to a real (non-temp) registry, so this one lives in the package dir.
+// A checkout inside an agent worktree is itself ephemeral, and the case cannot be staged there.
+describe.skipIf(isEphemeralPath(process.cwd()))("registry outside a temp dir", () => {
+  let home: string;
+  let realEnv: Record<string, string>;
+
+  beforeEach(async () => {
+    home = await mkdtemp(join(process.cwd(), ".tmp-registry-"));
+    realEnv = { XDG_CONFIG_HOME: home };
+  });
+
+  afterEach(async () => {
+    await rm(home, { recursive: true, force: true });
+  });
+
+  it("does not register a temp backlog", async () => {
+    await registerBacklog(await makeBacklog("sandbox"), realEnv);
+    expect(await readRegistry(realEnv)).toEqual([]);
+  });
+
+  it("registers a backlog that is not temporary", async () => {
+    const root = join(home, "project", ".backlog");
+    await setup(root, "project");
+    await registerBacklog(root, realEnv);
+    expect(await readRegistry(realEnv)).toEqual([canonicalBacklogPath(root)]);
+  });
+
+  it("prune drops temp, missing and repeated entries and keeps the rest", async () => {
+    const live = join(home, "project", ".backlog");
+    await setup(live, "project");
+    const temp = await makeBacklog("sandbox");
+    const gone = join(home, "deleted", ".backlog");
+    await mkdir(join(home, "flowstate"), { recursive: true });
+    await writeFile(registryPath(realEnv), `${live}\n${temp}\n${gone}\n${live}\n`);
+
+    const dry = await pruneRegistry({ dryRun: true }, realEnv);
+    expect(dry.removed).toEqual([
+      { path: temp, reason: "ephemeral" },
+      { path: gone, reason: "missing" },
+      { path: live, reason: "duplicate" },
+    ]);
+    expect(await readRegistry(realEnv)).toHaveLength(4);
+
+    expect(await pruneRegistry({}, realEnv)).toEqual({ kept: [live], removed: dry.removed });
+    expect(await readFile(registryPath(realEnv), "utf-8")).toBe(`${live}\n`);
+  });
+
+  it("prune rewrites a symlinked registry through the link", async () => {
+    const { lstat, symlink } = await import("node:fs/promises");
+    const target = join(home, "dotfiles-backlogs");
+    await writeFile(target, "/nonexistent/project/.backlog\n");
+    await mkdir(join(home, "flowstate"), { recursive: true });
+    await symlink(target, registryPath(realEnv));
+
+    await pruneRegistry({}, realEnv);
+    expect((await lstat(registryPath(realEnv))).isSymbolicLink()).toBe(true);
+    expect(await readFile(target, "utf-8")).toBe("");
+  });
+
+  it("prune leaves a clean registry untouched", async () => {
+    expect(await pruneRegistry({}, realEnv)).toEqual({ kept: [], removed: [] });
+  });
+});
+
+describe("pruneRegistry in an isolated registry", () => {
+  it("keeps temp backlogs, which are the only kind an isolated run has", async () => {
+    const root = await makeBacklog("sandbox");
+    await registerBacklog(root, env);
+    expect(await pruneRegistry({}, env)).toEqual({ kept: [canonicalBacklogPath(root)], removed: [] });
   });
 });
 

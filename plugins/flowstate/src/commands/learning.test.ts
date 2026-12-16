@@ -3,6 +3,8 @@ import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { learningCreate } from "./learning-create.js";
+import { learningMove } from "./learning-move.js";
+import { DuplicateLearningError } from "../core/errors.js";
 import { taskCreate } from "./task-create.js";
 import { setup } from "./setup.js";
 import { readEntity } from "../core/fs.js";
@@ -94,6 +96,96 @@ describe("learningCreate", () => {
 
     const after = await readFile(taskFile, "utf-8");
     expect(after).toBe(stripped);
+  });
+
+  it("refuses a near-identical title, names the duplicate, and writes nothing", async () => {
+    await learningCreate(tmp, {
+      title: "pnpm build via turbo can fail with Exec format error; run per-package scripts with pnpm -r",
+      tags: ["tooling"],
+      body: "First",
+    });
+
+    const attempt = learningCreate(tmp, {
+      title: "pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc",
+      tags: ["tooling"],
+      body: "Second",
+    });
+    await expect(attempt).rejects.toBeInstanceOf(DuplicateLearningError);
+    await expect(attempt).rejects.toThrow(/Duplicate of LRN-001 .*--force true/);
+
+    const entries = await readdir(join(tmp, "learnings"));
+    expect(entries.filter((name) => name.startsWith("LRN-"))).toHaveLength(1);
+  });
+
+  it("creates the duplicate when forced", async () => {
+    const input = { title: "Turbo exec format error on build", tags: [], body: "Content" };
+    await learningCreate(tmp, input);
+    const result = await learningCreate(tmp, { ...input, force: true });
+    expect(result.id).toBe("LRN-002");
+    expect(result.similar?.[0]).toEqual({ id: "LRN-001", title: input.title, similarity: 1 });
+  });
+
+  it("creates a long unrelated title: similarity does not grow with length", async () => {
+    await learningCreate(tmp, {
+      title: "Wait for CI on main before pushing a release tag; CLI-spawning suites need an explicit vitest timeout",
+      tags: ["release", "vitest"],
+      body: "Content mentioning timers, code, test and promise.",
+    });
+    const result = await learningCreate(tmp, {
+      title: "Vitest fake timers need advanceTimersByTimeAsync when the code under test awaits a promise",
+      tags: ["testing", "vitest"],
+      body: "Content",
+    });
+    expect(result.id).toBe("LRN-002");
+    expect(result.similar).toBeUndefined();
+  });
+
+  it("reports a related learning below the duplicate threshold without refusing", async () => {
+    await learningCreate(tmp, {
+      title: "Worktree agents must call /usr/bin/git; RTK rewrite trips the isolation guard",
+      tags: [],
+      body: "Content",
+    });
+    const result = await learningCreate(tmp, {
+      title: "Worktree guard rejects rtk-rewritten git; use /usr/bin/git",
+      tags: [],
+      body: "Content",
+    });
+    expect(result.id).toBe("LRN-002");
+    expect(result.similar).toEqual([
+      expect.objectContaining({ id: "LRN-001", similarity: 0.43 }),
+    ]);
+  });
+
+  it("treats short titles as duplicates only when they are the same title", async () => {
+    await learningCreate(tmp, { title: "Redis timeouts", tags: [], body: "Content" });
+    await expect(
+      learningCreate(tmp, { title: "Redis eviction", tags: [], body: "Content" }),
+    ).resolves.toMatchObject({ id: "LRN-002" });
+    await expect(
+      learningCreate(tmp, { title: " redis Timeouts ", tags: [], body: "Content" }),
+    ).rejects.toBeInstanceOf(DuplicateLearningError);
+  });
+
+  it("does not round a title just under the threshold up into a duplicate", async () => {
+    // 100 shared terms of 201 distinct ones: 0.4975, which displays as 0.5.
+    const words = (prefix: string, count: number) =>
+      Array.from({ length: count }, (_, i) => `${prefix}${i}zz`).join(" ");
+    await learningCreate(tmp, { title: `${words("shared", 100)} ${words("left", 50)}`, tags: [], body: "x" });
+    const result = await learningCreate(tmp, {
+      title: `${words("shared", 100)} ${words("right", 51)}`,
+      tags: [],
+      body: "x",
+    });
+    expect(result.id).toBe("LRN-002");
+    expect(result.similar?.[0]?.similarity).toBe(0.5);
+  });
+
+  it("ignores archived learnings when checking for a duplicate", async () => {
+    const input = { title: "Turbo exec format error on build", tags: [], body: "Content" };
+    await learningCreate(tmp, input);
+    await learningMove(tmp, "LRN-001", "archived");
+    await expect(learningCreate(tmp, input)).resolves.toMatchObject({ id: "LRN-002" });
   });
 
   it("appends link to task when task specified", async () => {

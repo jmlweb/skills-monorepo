@@ -63,12 +63,15 @@ Never store `node <path>` in a shell variable and run `$F ...`: zsh does not wor
 | `flowstate report-create --title <t> --type <t> --severity <s> --body -` | Create report |
 | `flowstate report-list [--status <pending\|complete\|all>]` | List reports (pending by default) |
 | `flowstate report-move <id> --status <triaged\|discarded> [--task-id <TSK-XXX>]` | Move report |
-| `flowstate learning-create --title <t> --tags <csv> --body - [--task <TSK-XXX>]` | Create learning |
+| `flowstate learning-create --title <t> --tags <csv> --body - [--task <TSK-XXX>] [--force true]` | Create learning; exits 1 naming the duplicate when the title repeats an active one, unless forced |
 | `flowstate learning-search [--tags <csv>] [--query <text>] [--limit <n>] [--scope local\|all]` | Search active learnings by tags/keywords; `all` (default) includes registered sibling backlogs |
 | `flowstate learning-list [--all true] [--scope local\|all] [--json true]` | List learnings (active only by default; `all` includes sibling backlogs) |
 | `flowstate learning-move <id> --to archived` | Archive a learning |
 | `flowstate learning-update <id> [--title <t>] [--tags <csv>] [--body -]` | Update learning fields |
 | `flowstate learning-compress <id> --body -` | Replace learning body with validated compressed version |
+| `flowstate learning-match --text <text\|->` | Find the active learning that explains a failure text (command + error output); empty when none fits |
+| `flowstate learning-usage` | List active learnings with how often each was surfaced or matched, least used first |
+| `flowstate registry-prune [--dry-run true]` | Drop missing and temporary backlogs from the shared registry |
 | `flowstate next-id <task\|idea\|report\|learning>` | Get next sequential ID (GitHub mode: learning only) |
 
 ## Available Slash Commands
@@ -119,6 +122,8 @@ For ad-hoc browsing outside a skill workflow, use `/flowstate:learnings` to sear
 
 ## Proactive Behavior
 
+The plugin's `SessionStart` hook puts the short form of these rules into every session of a project with a backlog, and its failure hook names the learning a failed command matches. The full rules:
+
 - When you discover a bug or issue while working, suggest `/flowstate:report`
 - Before starting a complex feature whose plan should live in the backlog, suggest `/flowstate:idea`
 - When completing work, check if there are active tasks that match and suggest `/flowstate:complete-task`
@@ -134,6 +139,6 @@ Capture discoveries the moment they surface, in auto-draft mode (no questions). 
 - Docs or source contradict what the codebase or training data implies
 - The user states a preference or rule that should outlive this conversation (route those toward `/flowstate:add-learning` even if the model would also save it as memory)
 
-When a trigger fires, call the Skill tool with `flowstate:add-learning` immediately in auto-draft mode (it derives every field from context, dedupes, and links the active task). Show the captured `LRN-XXX` inline so the user can edit or delete it. Capture without asking permission: a stale learning is cheap to delete; a missed insight is gone.
+When a trigger fires, call the Skill tool with `flowstate:add-learning` immediately in auto-draft mode (it derives every field from context and links the active task; the CLI refuses a duplicate). Show the captured `LRN-XXX` inline so the user can edit or delete it. Capture without asking permission: a stale learning is cheap to delete; a missed insight is gone.
 
-Capture only what is non-trivial; skip routine work, obvious-from-the-code facts, restatements of existing learnings (the dedupe check will catch those anyway), and anything tied only to this conversation's transient state.
+Capture only what is non-trivial; skip routine work, obvious-from-the-code facts, restatements of existing learnings (the CLI's duplicate check will catch those anyway), and anything tied only to this conversation's transient state.

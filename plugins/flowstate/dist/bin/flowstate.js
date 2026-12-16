@@ -25,6 +25,8 @@ import { learningList } from "../commands/learning-list.js";
 import { learningMove } from "../commands/learning-move.js";
 import { learningUpdate } from "../commands/learning-update.js";
 import { learningCompress } from "../commands/learning-compress.js";
+import { learningMatch } from "../commands/learning-match.js";
+import { learningUsage } from "../commands/learning-usage.js";
 import { validatePriority, validateComplexity, validateReportType, validateSeverity, validateIdeaDecision, validateReportDecision, validateTitle, validateSingleLine, validateTaskId, } from "../core/types.js";
 import { BACKLOG_DIR_ENV, envSettingsSnippet, resolveBacklog, resolveSetupTarget, settingsSnippet, } from "../core/paths.js";
 import { InvalidArgumentError } from "../core/errors.js";
@@ -34,7 +36,8 @@ import { createGhRunner } from "../core/gh.js";
 import { GithubStore } from "../core/github-store.js";
 import { setupGithub } from "../commands/setup-github.js";
 import { taskDoctorGithub } from "../commands/task-doctor.js";
-import { isSharedEnabled, registerBacklog, resolveSharedBacklogs, } from "../core/registry.js";
+import { isSharedEnabled, pruneRegistry, registerBacklog, resolveSharedBacklogs, } from "../core/registry.js";
+import { readUsage, recordSurfaced } from "../core/usage.js";
 const VALID_ENTITY_TYPES = new Set([
     "task",
     "idea",
@@ -77,6 +80,9 @@ Commands:
   learning-move      Archive a learning
   learning-update    Update learning fields
   learning-compress  Replace a learning body with a validated caveman-compressed version
+  learning-match     Find the learning that explains a failure text
+  learning-usage     Show how often each learning reached a session
+  registry-prune     Drop missing and temporary backlogs from the shared registry
 
 Global flags:
   --json true        Emit JSON to stdout
@@ -105,11 +111,14 @@ const COMMAND_HELP = {
     "report-create": "Usage: flowstate report-create --title <text> --type <bug|finding|improvement|security> --severity <low|medium|high|critical> [--body <text|->]",
     "report-list": "Usage: flowstate report-list [--status <pending|complete|all>] [--limit <n>]\n  Default: pending only.",
     "report-move": "Usage: flowstate report-move <id> --status <triaged|discarded> [--task-id <id>]",
-    "learning-create": "Usage: flowstate learning-create --title <text> [--tags t1,t2] [--task <id>] [--body <text|->]",
-    "learning-search": "Usage: flowstate learning-search [--tags t1,t2] [--query <text> | --similar-to <title>] [--limit <n>] [--body true] [--scope <local|all>]\n  --similar-to is an alias for --query, intended for dedupe / similarity checks before creating a learning.\n  --scope all (default) also reads active learnings from registered sibling backlogs; local reads only this one. Results carry a source column: local, or the owning project's name.",
+    "learning-create": "Usage: flowstate learning-create --title <text> [--tags t1,t2] [--task <id>] [--body <text|->] [--force true]\n  Refuses (exit 1) when an active learning's title shares half or more of its terms with the new title, naming the duplicate. --force true creates it anyway.\n  The result lists weaker matches under similar, so the caller can merge instead.",
+    "learning-search": "Usage: flowstate learning-search [--tags t1,t2] [--query <text> | --similar-to <title>] [--limit <n>] [--body true] [--scope <local|all>]\n  --similar-to is an alias for --query that is left out of the usage log. learning-create runs its own duplicate check.\n  --scope all (default) also reads active learnings from registered sibling backlogs; local reads only this one. Results carry a source column: local, or the owning project's name.",
     "learning-list": "Usage: flowstate learning-list [--status <active|archived|superseded|all>] [--include-archived true] [--all true] [--scope <local|all>]\n  Default: active only. --include-archived and --all are aliases for --status all. --scope defaults to all, as learning-search does.",
     "learning-move": "Usage: flowstate learning-move <id> --to archived",
     "learning-update": "Usage: flowstate learning-update <id> [--title <text>] [--tags t1,t2] [--body <text|->]",
+    "learning-match": "Usage: flowstate learning-match --text <text|-> [--limit <n>]\n  Returns the active local learnings whose title and tags are mostly found in the text (a failed command and its error output), best first. Default limit 1. Empty when nothing matches well enough.",
+    "learning-usage": "Usage: flowstate learning-usage\n  Lists every active local learning with how often learning-search (surfaced) and learning-match (matched) returned it, least used first. Counts come from the user-level usage log; FLOWSTATE_USAGE=off stops recording.",
+    "registry-prune": "Usage: flowstate registry-prune [--dry-run true]\n  Removes shared-registry entries whose backlog is missing, sits in a temp dir or an agent worktree, or is listed twice. Run it with every disk mounted: a missing entry is dropped.",
     "learning-compress": "Usage: flowstate learning-compress <id> --body -\n  Replace learning body with caveman-compressed version piped on stdin. Validates that all code blocks, inline code, URLs, IDs, dates, version numbers, and headings are preserved. Rejects on invariant failure with JSON diagnostics. Sets compressed: true on success. Idempotent.",
 };
 function wantsHelp(args) {
@@ -135,6 +144,7 @@ const SWITCHES = new Set([
     "dry-run",
     "all",
     "include-archived",
+    "force",
 ]);
 // Each command's flags, mirroring COMMAND_HELP. --json is accepted everywhere.
 const COMMAND_FLAGS = {
@@ -159,7 +169,10 @@ const COMMAND_FLAGS = {
     "report-create": ["title", "type", "severity", "body"],
     "report-list": ["status", "limit"],
     "report-move": ["status", "task-id"],
-    "learning-create": ["title", "tags", "task", "body"],
+    "learning-create": ["title", "tags", "task", "body", "force"],
+    "learning-match": ["text", "limit"],
+    "learning-usage": [],
+    "registry-prune": ["dry-run"],
     "learning-search": ["tags", "query", "similar-to", "limit", "body", "scope"],
     "learning-list": ["status", "include-archived", "all", "scope"],
     "learning-move": ["to"],
@@ -192,6 +205,16 @@ async function registerForSharing(root) {
     catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
         console.error(`warning: backlog not registered for shared learnings: ${reason}`);
+    }
+}
+// Best-effort like registration: the usage log is a measurement, never a reason to fail.
+async function recordUsage(entries, via) {
+    try {
+        await recordSurfaced(entries, via);
+    }
+    catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        console.error(`warning: learning usage not recorded: ${reason}`);
     }
 }
 function parseScope(value) {
@@ -337,6 +360,11 @@ async function main() {
                     settingsSnippet: settingsSnippet(created),
                 }
                 : { root: created }, json);
+            return;
+        }
+        // The registry is user-level, so pruning it works from any directory.
+        if (command === "registry-prune") {
+            output(await pruneRegistry({ dryRun: flags["dry-run"] === "true" }), json);
             return;
         }
         const resolved = resolveBacklog(process.cwd());
@@ -608,6 +636,7 @@ async function main() {
                     tags: flags["tags"] ? validateSingleLine("--tags", flags["tags"]).split(",").map((t) => t.trim()) : [],
                     body,
                     task: flags["task"],
+                    force: flags["force"] === "true",
                 });
                 output(result, json);
                 break;
@@ -623,7 +652,21 @@ async function main() {
                     scope,
                     shared: await sharedForScope(root, scope),
                 });
+                // --similar-to is a dedupe probe, not a learning reaching a session.
+                if (flags["similar-to"] === undefined)
+                    await recordUsage(result, "search");
                 output(result, json);
+                break;
+            }
+            case "learning-match": {
+                const text = flags["text"] === "-" ? await readStdin() : required(flags, "text");
+                const result = await learningMatch(root, { text, limit: parseLimit(flags["limit"]) });
+                await recordUsage(result.map(({ id }) => ({ backlog: root, id })), "match");
+                output(result, json);
+                break;
+            }
+            case "learning-usage": {
+                output(await learningUsage(root, await readUsage()), json);
                 break;
             }
             case "learning-list": {

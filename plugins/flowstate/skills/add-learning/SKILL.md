@@ -40,8 +40,6 @@ Derive every field from `$ARGUMENTS` + recent conversation, without asking:
 - **Application** — what to do (or avoid) in the future
 - **Tags** — derive from content keywords; if a task is being linked (see Step 3), include its tags too
 
-Then run the dedupe check (Step 2c).
-
 Done when: Title, Context, Insight, Application and Tags are all filled.
 
 ### 2b. Interactive Mode
@@ -55,40 +53,6 @@ Ask only when context is missing:
 5. **Tags** — Freeform labels (e.g., `database`, `testing`, `deployment`)
 
 Done when: the user has answered all five questions.
-
-### 2c. Dedupe Check (before creating)
-
-Before creating, search for similar existing learnings to avoid duplicates:
-
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" learning-search --similar-to "{{TITLE}}" --tags "{{TAGS}}" --limit 5 --scope local --json true
-```
-
-Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. Decide based on top match score (`reasons` array explains why each result matched):
-
-- **Top score ≥ 5** → likely duplicate.
-  - In **auto-draft mode**: skip creation without asking. Say `Skipped — duplicate of LRN-{{ID}}: {{TITLE}}` and stop.
-  - In **interactive mode**: show the match and ask:
-  ```
-  Similar learning already exists:
-  LRN-{{ID}}: {{TITLE}} (score {{N}}, matched: {{REASONS}})
-
-  Options:
-    1. Open it (read full content)
-    2. Update it (`/flowstate:learnings` then edit)
-    3. Create a new one anyway
-    4. Cancel
-  ```
-  Wait for the user's choice before proceeding.
-
-- **Top score 2–4** → mention briefly and proceed unless the user objects:
-  ```
-  Note: similar learnings found — LRN-{{ID1}}, LRN-{{ID2}}. Creating a new one. Reply "stop" to cancel.
-  ```
-
-- **No matches or scores ≤ 1** → proceed silently.
-
-Done when: the outcome is "create" or "skip", with the matched LRN ID when skipping.
 
 ### 3. Link to Active Task (no prompt unless ambiguous)
 
@@ -112,7 +76,12 @@ Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside
 
 The CLI assigns the ID, creates the directory, and updates the index. Omit `--task` when no task is linked.
 
-Done when: the CLI prints the new LRN ID.
+The CLI dedupes by title. Two outcomes need handling:
+
+- **Exit 1, `Duplicate of LRN-{{ID}}`** — read that learning. When the draft adds a fact it lacks (a cause, a second workaround, another machine), merge the fact into its body with `learning-update LRN-{{ID}} --body -` and report `Updated LRN-{{ID}}`. Otherwise report `Skipped — duplicate of LRN-{{ID}}: {{TITLE}}`. Re-run with `--force true` only when the two insights differ despite the similar titles. In interactive mode, show the duplicate and ask which of the three the user wants before acting.
+- **Success with a `similar` list** — name those IDs in the confirmation so the user can merge them.
+
+Done when: the CLI prints the new LRN ID, or the duplicate is updated or reported as skipped.
 
 ### 5. Confirm
 
@@ -121,6 +90,7 @@ Added LRN-{{ID}}: {{TITLE}}
   Tags: {{TAGS}}
   Linked to: TSK-{{XXX}} (or "No active task")
   Directory: {{BACKLOG}}/learnings/LRN-{{ID}}-{{slug}}/
+  Similar: LRN-{{ID1}}, LRN-{{ID2}}        ← only when the CLI listed any
 
 Edit the file directly to refine. Add screenshots/attachments to the directory.
 ```

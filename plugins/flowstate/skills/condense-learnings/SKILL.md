@@ -28,10 +28,18 @@ node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" learning-list --scope local -
 
 If empty or fewer than 2: skip Pass 1, go straight to Pass 2.
 
+Load how often each one reached a session (`surfaced` by a search, `matched` to a failed command, `lastSurfaced`):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" learning-usage --json true
+```
+
+Counts start when the usage log does, so `never` on a learning older than the log's first entry is no evidence. A learning with `matched` above 0 has caught a real repeat: keep it.
+
 Read each learning's `id`, `title`, `tags`, `created`, and `body`. Identify:
 
 - **Duplicates** — same root insight. Keep the one with fuller body or clearer title. Archive the other. Optionally enrich the winner from the loser's content.
-- **Stale / superseded** — was valid once, now wrong, trivially obvious, or fully covered elsewhere. Archive.
+- **Stale / superseded** — was valid once, now wrong, trivially obvious, or fully covered elsewhere. Archive. Never surfaced in months of searches is a reason to re-read a learning, not to archive it unread.
 - **Tag normalization** — `error-handling` vs `errors` vs `error_handling` → pick canonical, update all.
 - **Keep** — non-obvious, still valid, actionable. When in doubt, keep.
 

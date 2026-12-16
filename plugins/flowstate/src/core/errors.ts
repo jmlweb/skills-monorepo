@@ -99,6 +99,19 @@ export class MetadataBlockError extends Error {
   }
 }
 
+export class DuplicateLearningError extends Error {
+  constructor(
+    readonly duplicateId: string,
+    duplicateTitle: string,
+    similarity: number,
+  ) {
+    super(
+      `Duplicate of ${duplicateId} "${duplicateTitle}" (title similarity ${similarity}). Add what is new to it with "learning-update ${duplicateId} --body -", or pass --force true to create a separate learning.`,
+    );
+    this.name = "DuplicateLearningError";
+  }
+}
+
 export class RegistryReadError extends Error {
   constructor(path: string, cause: unknown) {
     const reason = cause instanceof Error ? cause.message : String(cause);

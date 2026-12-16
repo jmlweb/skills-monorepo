@@ -2,12 +2,7 @@ import { join } from "node:path";
 import { learningsDir } from "../core/paths.js";
 import { listLearningFiles, readEntity } from "../core/fs.js";
 import { learningSources, } from "../core/registry.js";
-const STOPWORDS = new Set([
-    "a", "an", "the", "in", "on", "at", "to", "for", "of", "with", "by",
-    "from", "as", "is", "it", "and", "or", "not", "be", "if", "so", "no", "up",
-    "add", "fix", "update", "implement", "create", "remove", "change", "set",
-    "use", "make", "ensure", "support", "handle", "move", "run", "get", "check",
-]);
+import { STOPWORDS } from "../core/similarity.js";
 export async function learningSearch(root, input) {
     const limit = input.limit ?? 3;
     const scored = [];

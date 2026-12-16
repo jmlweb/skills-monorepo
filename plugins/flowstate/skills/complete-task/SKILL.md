@@ -67,13 +67,7 @@ Done when: every criterion is proven by fresh evidence, or the user has chosen a
 
 ### 3. Extract Learnings
 
-Gather learning candidates from two sources, then create each one silently, deriving title, tags and Context / Insight / Application from context without asking. Dedupe each candidate first:
-
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" learning-search --similar-to "{{TITLE}}" --tags "{{TAGS}}" --limit 5 --scope local --json true
-```
-
-Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. A top `score` of 5 or more means a duplicate: say `Skipped — duplicate of LRN-{{ID}}` and move to the next candidate.
+Gather learning candidates from two sources, then create each one silently, deriving title, tags and Context / Insight / Application from context without asking.
 
 **3a. From the task file's Learnings section** — each entry becomes a full learning (expand the one-line entry into Context / Insight / Application using the task body and tags).
 
@@ -87,9 +81,9 @@ node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" learning-create --title "{{TI
 BODY
 ```
 
-Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. List every captured learning in the confirm output (Step 5) so the user can edit or delete it. With no candidates, skip silently.
+Phrase `{{TITLE}}` and `{{TAGS}}` without `"`, `$` or backticks: they sit inside double quotes. The CLI dedupes by title: on exit 1 with `Duplicate of LRN-{{ID}}`, say `Skipped — duplicate of LRN-{{ID}}` and move to the next candidate. List every captured learning in the confirm output (Step 5) so the user can edit or delete it. With no candidates, skip silently.
 
-Done when: each candidate has an LRN ID, or there are none.
+Done when: each candidate has an LRN ID or a named duplicate, or there are none.
 
 ### 4. Complete Task via CLI
 
