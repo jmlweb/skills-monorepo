@@ -69,7 +69,7 @@ For each public name added, removed or renamed in the diff:
 - Added: it is reachable from the entry point its siblings use, and documented where its siblings are.
 - Removed or renamed: `git grep -n <name> -- '*.md'` finds no stale mention.
 
-Stop at names from this diff. For a wider audit, suggest `/dev-workflow:check-docs`.
+Stop at names from this diff. For a wider audit, suggest `/code-hygiene:check-docs` (if installed).
 
 Done when: each public name in the diff has been checked.
 

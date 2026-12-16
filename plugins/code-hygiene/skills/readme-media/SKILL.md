@@ -100,7 +100,7 @@ Done when: the user has answered, and the doc matches that answer.
 
 ### 8. Report
 
-State in five lines or fewer:
+State, one line per item:
 
 - Media: each file written under `docs/media/`, with its size.
 - Sources: the `.tape` or `.mjs` files, and the command that regenerates them.

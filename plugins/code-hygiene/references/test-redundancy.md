@@ -65,9 +65,9 @@ Skip a candidate if any of these holds, even when the evidence says redundant:
 
 - **Guards a past bug fix.** `git log --format=%s -- <file>` shows a `fix:` commit or cites a report, issue or `RPT-` ID, and the test is the only one that touches that behaviour.
 - **Sole test of a public contract.** An exported function, a CLI command or a published skill has no other test.
-- **Ratchet tests.** Tests that pin a measured value, such as the routing rank-1 ratchet in `scripts/routing-eval.mjs` (LRN-018).
-- **Integration tests that run the compiled artefact.** For example `flowstate.integration.test.ts`, which spawns `dist/`. A unit test covering the same lines does not cover what this kind of test covers.
-- **Tests that exercise a documented project convention.** Read `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`. For example, this repo requires real temp dirs in tests, so an in-memory mock rewrite is never proposed here.
+- **Ratchet tests.** Tests that pin a measured value, such as a benchmark threshold or a ranking floor.
+- **Integration tests that run the compiled artefact.** For example a test that spawns the built output (`dist/`, a binary). A unit test covering the same lines does not cover what this kind of test covers.
+- **Tests that exercise a documented project convention.** Read `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`. For example, when the project requires real temp dirs in tests, an in-memory mock rewrite is never proposed.
 
 ## 4. Rewrite catalog
 
