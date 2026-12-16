@@ -44,8 +44,6 @@ const SEVERITY = {
 
 // Exemptions live here, never in skill frontmatter. Key: repo-relative path, value: rule ids.
 const EXEMPTIONS = {
-  // Always-on context skill: activated by project state, not by user phrases.
-  'plugins/flowstate/SKILL.md': ['description-triggers'],
   // These run the project's own test/build commands, which no prefix rule can name.
   'plugins/code-hygiene/skills/harden/SKILL.md': ['bash-scoped'],
   // Runs the project's own dev-server start command from docs/verify-ui.md.

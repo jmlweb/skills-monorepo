@@ -169,3 +169,9 @@ test("every real plugin passes its routing cases", () => {
     assert.deepEqual(failures, [], `${dir}\n${failures.join("\n")}`);
   }
 });
+
+test("loadSkills ranks a plugin's root SKILL.md with the skills under skills/", () => {
+  const names = loadSkills(resolve(root, "plugins/flowstate")).map((s) => s.name);
+  assert.ok(names.includes("flowstate"), "root SKILL.md missing from the routing index");
+  assert.ok(names.includes("add-task"));
+});

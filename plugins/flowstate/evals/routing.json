@@ -86,6 +86,23 @@
         }
       ]
     },
+    "flowstate": {
+      "positive": [
+        "where is the backlog stored for this project, show the layout",
+        "which flowstate command does an index rebuild, give me the raw CLI call",
+        "what does a PLN or RPT ID mean in this backlog"
+      ],
+      "negative": [
+        {
+          "prompt": "backlog status, what is going on, show tasks",
+          "owner": "overview"
+        },
+        {
+          "prompt": "add task: write the migration guide, create a ticket",
+          "owner": "add-task"
+        }
+      ]
+    },
     "idea": {
       "positive": [
         "plan this feature before we write any code",

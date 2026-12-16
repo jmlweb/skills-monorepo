@@ -28,7 +28,7 @@ invariants below.
 plugins/
 ├── flowstate/                    # backlog manager: 22 skills + 1 agent + zero-dep TS CLI
 │   ├── .claude-plugin/plugin.json
-│   ├── SKILL.md                  # always-on context skill — carries a version: field
+│   ├── SKILL.md                  # reference skill (flowstate:flowstate), loaded via "./" in plugin.json skills — carries a version: field
 │   ├── skills/<name>/SKILL.md    # one dir per slash command
 │   ├── agents/                   # kickstart-reviewer (read-only)
 │   ├── shared/                   # prose shared by skills (grilling, kickstart templates)

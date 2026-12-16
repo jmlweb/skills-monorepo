@@ -2,7 +2,7 @@
 // Tier-1 routing eval: deterministic TF-IDF over skill descriptions. It cannot predict what the
 // model picks, but it flags description edits that make one skill absorb a neighbour's prompts.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TOP_N = 3;
@@ -108,23 +108,28 @@ function parseFrontmatter(text) {
   return fields;
 }
 
+function readSkill(file, fallbackName) {
+  if (!existsSync(file)) throw new Error(`Missing ${file}`);
+  const fm = parseFrontmatter(readFileSync(file, "utf8"));
+  if (!fm.description) throw new Error(`No description in ${file}`);
+  return {
+    name: fm.name ?? fallbackName,
+    description: fm.description,
+    modelInvoked: fm["disable-model-invocation"] !== "true",
+  };
+}
+
 export function loadSkills(pluginDir) {
   const skillsDir = join(pluginDir, "skills");
   if (!existsSync(skillsDir)) throw new Error(`No skills directory at ${skillsDir}`);
-  return readdirSync(skillsDir, { withFileTypes: true })
+  const skills = readdirSync(skillsDir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
-    .map((e) => {
-      const file = join(skillsDir, e.name, "SKILL.md");
-      if (!existsSync(file)) throw new Error(`Missing ${file}`);
-      const fm = parseFrontmatter(readFileSync(file, "utf8"));
-      if (!fm.description) throw new Error(`No description in ${file}`);
-      return {
-        name: fm.name ?? e.name,
-        description: fm.description,
-        modelInvoked: fm["disable-model-invocation"] !== "true",
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .map((e) => readSkill(join(skillsDir, e.name, "SKILL.md"), e.name));
+  // A root SKILL.md is a skill too once plugin.json lists the plugin root, so it
+  // competes with its siblings for every prompt and has to be ranked with them.
+  const rootSkill = join(pluginDir, "SKILL.md");
+  const all = existsSync(rootSkill) ? [...skills, readSkill(rootSkill, basename(pluginDir))] : skills;
+  return all.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function loadCases(pluginDir) {
