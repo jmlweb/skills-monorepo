@@ -21,6 +21,15 @@ describe("plugin manifest", () => {
     expect(plugin.version).toBe(pkg.version);
     expect(parseSkillVersion(skill)).toBe(pkg.version);
   });
+
+  // Claude Code only discovers skills/<name>/SKILL.md by default. Without the plugin
+  // root in `skills`, the root SKILL.md never loads and no session sees its CLI table.
+  it("declares the plugin root as a skill path so the root SKILL.md loads", async () => {
+    const plugin = await readFile(join(root, ".claude-plugin/plugin.json"), "utf-8").then(
+      JSON.parse,
+    );
+    expect(plugin.skills).toContain("./");
+  });
 });
 
 // A skill that reads a status folder only works with the file backend. Listing goes

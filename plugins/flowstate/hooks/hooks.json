@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/on-test-failure.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/on-test-failure.sh\"",
+            "timeout": 10
           }
         ]
       }
@@ -17,7 +18,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/pre-commit-reminder.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/pre-commit-reminder.sh\"",
+            "timeout": 15
           }
         ]
       }

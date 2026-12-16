@@ -17,5 +17,5 @@
     "reports",
     "learnings"
   ],
-  "skills": "./skills/"
+  "skills": ["./skills/", "./"]
 }
