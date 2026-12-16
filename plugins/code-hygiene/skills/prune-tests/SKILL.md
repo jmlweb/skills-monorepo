@@ -122,7 +122,7 @@ Done when: the suite passes, and any item that broke it has been restored.
 
 ### 10. Report
 
-State the result in four lines or fewer:
+State the result, one line per item:
 
 - Applied: the labels that stayed.
 - Restored: any label undone after the re-run, with the reason.
