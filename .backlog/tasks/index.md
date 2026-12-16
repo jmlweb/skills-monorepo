@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 15 |
+| Pending | 14 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 92 |
+| Complete | 93 |
 
 ## Active Tasks
 
@@ -22,7 +22,6 @@
 | TSK-091 | Fix: task-create stores non-ID depends-on values and empty tags | P4 | flowstate, cli, validation | 2026-11-19 |
 | TSK-094 | Fix: task-move --to pending writes status pending on a blocked task that keeps blocked-by | P4 |  | 2026-11-22 |
 | TSK-096 | Fix: mutation-subsets drops tests named only in killedBy/coveredBy and exits 0 as clean | P4 | code-hygiene, mutation-subsets | 2026-11-25 |
-| TSK-099 | Fix: scan-secrets skips files whose type changed from symlink to regular file | P3 | dev-workflow, security | 2026-12-01 |
 | TSK-100 | Fix: version-sync fails when the repository path contains a space | P4 | scripts | 2026-12-01 |
 | TSK-101 | Fix: test-verify-rewrite cannot read a Jest summary that lists skipped or todo tests | P3 |  | 2026-12-04 |
 | TSK-102 | Fix: detect-packages silently drops a package whose package.json is malformed | P4 |  | 2026-12-04 |
@@ -37,6 +36,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-099 | Fix: scan-secrets skips files whose type changed from symlink to regular file | 2026-12-16 |
 | TSK-098 | Fix: detect-scope exits 2 in a repository with no commits yet | 2026-12-13 |
 | TSK-097 | Fix: detect-scope suggests a file name as scope for files directly under apps/, packages/ or plugins/ | 2026-12-10 |
 | TSK-093 | Fix: backlog:check rejects a blocked task in tasks/pending, which task-block writes by design | 2026-12-07 |
@@ -46,4 +46,3 @@
 | TSK-089 | Fix: task-update --set tags= or depends-on= writes a scalar that every reader drops | 2026-11-25 |
 | TSK-086 | Fix: scan-secrets misses fine-grained GitHub tokens (github_pat_) | 2026-11-22 |
 | TSK-085 | Fix: flowstate CLI rejects unknown flags that carry a value | 2026-11-19 |
-| TSK-084 | Fix: md-to-adf fence recognition (tilde fences, info strings, longer fences) | 2026-11-16 |

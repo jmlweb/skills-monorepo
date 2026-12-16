@@ -15,8 +15,9 @@ const PINNED_DIFF_FORMAT = [
 
 // Rename detection is on by default, so a moved file reports R (or C for a copy
 // under diff.renames=copies) instead of A; dropping those would let a rename to
-// .env or a secret added during a move skip the scan.
-const CHANGED_PATHS_FILTER = "--diff-filter=ACMR";
+// .env or a secret added during a move skip the scan. A symlink replaced by a
+// regular file reports T, and its new content is as unscanned as an added file.
+const CHANGED_PATHS_FILTER = "--diff-filter=ACMRT";
 
 function runGit(cwd: string, args: readonly string[]): string {
   try {
