@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkPreconditions, summarize } from "./eval-live.mjs";
+import { checkPreconditions, problemsOf, staleness, summarize } from "./eval-live.mjs";
 
 const run = (passed, costUsd, error = null) => ({ score: passed ? 1 : 0, passed, turns: 2, costUsd, judgeCostUsd: 0, error });
 
@@ -52,4 +52,23 @@ test("checkPreconditions allows only a clean main", () => {
   assert.equal(checkPreconditions({ branch: "main", porcelain: "" }), null);
   assert.match(checkPreconditions({ branch: "feat/x", porcelain: "" }), /not main/);
   assert.match(checkPreconditions({ branch: "main", porcelain: " M README.md\n" }), /not clean/);
+});
+
+test("problemsOf is empty for a full green run and names each failing case otherwise", () => {
+  const green = summarize({ ...result, cases: [result.cases[0]] });
+  assert.deepEqual(problemsOf(green), []);
+  assert.deepEqual(problemsOf(summarize({ ...result, partial: true })), [
+    "run was partial: some cases never ran",
+    "idea-fires: max_turns",
+  ]);
+  const flaky = { name: "overview-fires", arms: { with: [run(true, 0.03), run(false, 0.03)] }, aggregates: { score: 0.5, passRate: 0.5 } };
+  assert.deepEqual(problemsOf(summarize({ ...result, cases: [flaky] })), ["overview-fires: passed 1/2"]);
+});
+
+test("staleness counts from the last complete run and ignores partial ones", () => {
+  const line = (date, partial) => JSON.stringify({ date, case: "*", partial });
+  const history = [line("2026-11-23T08:10:21.757Z", false), JSON.stringify({ date: "2026-11-30T08:05:40.084Z", case: "idea-fires" }), line("2026-12-07T08:25:03.598Z", true)].join("\n");
+  assert.deepEqual(staleness(history, Date.parse("2026-11-30T09:00:00Z")), { last: "2026-11-23T08:10:21.757Z", ageDays: 7, isStale: false });
+  assert.equal(staleness(history, Date.parse("2026-12-16T09:00:00Z")).isStale, true);
+  assert.deepEqual(staleness("", Date.parse("2026-12-16T09:00:00Z")), { last: null, ageDays: null, isStale: true });
 });

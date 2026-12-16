@@ -16,6 +16,7 @@
     "backlog:check": "node scripts/check-backlog-integrity.mjs",
     "names:check": "node scripts/check-reserved-names.mjs",
     "eval:live": "node scripts/eval-live.mjs",
+    "eval:status": "node scripts/eval-live.mjs --status",
     "sandbox:prune-tests": "node scripts/sandbox-prune-tests.mjs",
     "sandbox:deslop": "node scripts/sandbox-deslop.mjs",
     "sandbox:harden": "node scripts/sandbox-harden.mjs",
