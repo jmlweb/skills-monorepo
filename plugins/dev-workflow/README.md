@@ -259,6 +259,7 @@ Declare the zones in `.claude/read-only-zones.json` at the project root: a JSON 
 - 🚫 A blocked call fails with the matched path, the glob and your `why`; Claude sees that message and can tell you what it wanted to change
 - 🔐 `.claude/read-only-zones.json` is itself an implicit zone, so the agent cannot widen or remove a zone; you edit it by hand
 - 💥 A config that is missing a `why`, is not an array or is not valid JSON blocks **every** edit in that project until you fix the file by hand; the message names the file and the error
+- 🧱 The guard fails closed: if the hook cannot start (for example `node` is not on the `PATH`), crashes or runs past 30 seconds, the edit is blocked instead of going through unguarded. This needs Claude Code 2.1.295 or later; older versions ignore the setting and let the edit through
 - 📍 The config is always read from `CLAUDE_PROJECT_DIR`, the directory where the Claude Code session started. A config that only exists on a worktree branch is not seen, and a session started in a subdirectory does not see the config at the repository root
 - ⚡ Without the config file the hook exits before reading its input, so it costs nothing
 

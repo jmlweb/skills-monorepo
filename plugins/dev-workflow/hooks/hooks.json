@@ -6,7 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/bin/read-only-zones-hook.js\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/bin/read-only-zones-hook.js\"",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       }
