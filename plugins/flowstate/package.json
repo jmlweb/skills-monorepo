@@ -1,6 +1,6 @@
 {
   "name": "@flowstate/cli",
-  "version": "2.19.3",
+  "version": "2.19.4",
   "description": "Deterministic CLI for flowstate backlog management",
   "type": "module",
   "engines": {
