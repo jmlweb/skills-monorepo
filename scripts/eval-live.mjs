@@ -89,6 +89,8 @@ function main(argv) {
       "--max-cost-usd", String(MAX_COST_USD),
       "--threshold", "0",
       "--json", jsonPath,
+      // The default lands under the plugin's evals/, which flowstate's "./" skills path covers.
+      "--output-dir", join(dirname(jsonPath), "report"),
     ],
     { cwd: root, stdio: "inherit" },
   );

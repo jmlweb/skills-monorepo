@@ -119,16 +119,24 @@ function readSkill(file, fallbackName) {
   };
 }
 
+function declaresRootSkill(pluginDir) {
+  const manifest = join(pluginDir, ".claude-plugin", "plugin.json");
+  if (!existsSync(manifest)) return false;
+  const declared = [JSON.parse(readFileSync(manifest, "utf8")).skills ?? []].flat();
+  return declared.some((path) => path === "./" || path === ".");
+}
+
 export function loadSkills(pluginDir) {
   const skillsDir = join(pluginDir, "skills");
   if (!existsSync(skillsDir)) throw new Error(`No skills directory at ${skillsDir}`);
   const skills = readdirSync(skillsDir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => readSkill(join(skillsDir, e.name, "SKILL.md"), e.name));
-  // A root SKILL.md is a skill too once plugin.json lists the plugin root, so it
+  // A root SKILL.md is a skill only when plugin.json lists the plugin root; then it
   // competes with its siblings for every prompt and has to be ranked with them.
-  const rootSkill = join(pluginDir, "SKILL.md");
-  const all = existsSync(rootSkill) ? [...skills, readSkill(rootSkill, basename(pluginDir))] : skills;
+  const all = declaresRootSkill(pluginDir)
+    ? [...skills, readSkill(join(pluginDir, "SKILL.md"), basename(pluginDir))]
+    : skills;
   return all.sort((a, b) => a.name.localeCompare(b.name));
 }
 
