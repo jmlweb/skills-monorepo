@@ -48,6 +48,15 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Root `.` only checks the marketplace file, so each plugin dir is validated too.
+      # The CLI version is pinned: an unpinned npx would run whatever was published last.
+      - name: Validate marketplace and plugins
+        if: matrix.node == '24'
+        run: |
+          for target in . plugins/*/; do
+            npx --yes @anthropic-ai/claude-code@2.1.350 plugin validate "$target" --strict
+          done
+
       - name: Check dist is up-to-date
         run: |
           if ! git diff --exit-code -- '*/dist/**'; then
