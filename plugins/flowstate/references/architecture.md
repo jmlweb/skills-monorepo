@@ -80,7 +80,7 @@ Shared learnings: `core/registry.ts` owns the user-level registry (`$XDG_CONFIG_
 
 ## Skills (`skills/`)
 
-20 SKILL.md files define Claude Code skill prompts. Each specifies `allowed-tools` (scoped, `Bash(node:*)` for CLI calls), `model` (haiku/sonnet), and step-by-step instructions. Skills invoke the CLI via Bash tool calls; `condense-tasks` and `condense-learnings` run in a forked subagent (`context: fork`).
+One SKILL.md per directory under `skills/` defines a Claude Code skill prompt. Each specifies `allowed-tools` (scoped, `Bash(node:*)` for CLI calls), `model` (haiku/sonnet), and step-by-step instructions. Skills invoke the CLI via Bash tool calls; `condense-tasks` and `condense-learnings` run in a forked subagent (`context: fork`).
 
 ## Hooks (`hooks/`)
 
