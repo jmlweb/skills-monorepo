@@ -2,7 +2,7 @@
 // unknown, and callers must treat that as "cannot prove no test was lost".
 const PASSED_PATTERNS = [
   /Tests\s+(?:\d+ failed \| )?(\d+) passed/,
-  /Tests:\s+(?:\d+ failed, )?(\d+) passed/,
+  /Tests:\s+(?:\d+ (?:failed|skipped|todo), )*(\d+) passed/,
   /^# pass (\d+)$/m,
   /^ℹ pass (\d+)$/m,
 ];
