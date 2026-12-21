@@ -197,50 +197,50 @@ importers:
   plugins/atlassian-polish:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@7.3.2(@types/node@22.20.7))
+        version: 5.1.2(@types/node@22.20.8)(vite@7.3.2(@types/node@22.20.8))
 
   plugins/code-hygiene:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@7.3.2(@types/node@22.20.7))
+        version: 5.1.2(@types/node@22.20.8)(vite@7.3.2(@types/node@22.20.8))
 
   plugins/dev-workflow:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@7.3.2(@types/node@22.20.7))
+        version: 5.1.2(@types/node@22.20.8)(vite@7.3.2(@types/node@22.20.8))
 
   plugins/flowstate:
     devDependencies:
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@7.3.2(@types/node@22.20.7))
+        version: 5.1.2(@types/node@22.20.8)(vite@7.3.2(@types/node@22.20.8))
 
 packages:
 
@@ -594,8 +594,8 @@ packages:
   '@types/estree@1.0.9':
     resolution: {integrity: sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==}
 
-  '@types/node@22.20.7':
-    resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -1111,7 +1111,7 @@ snapshots:
 
   '@types/estree@1.0.9': {}
 
-  '@types/node@22.20.7':
+  '@types/node@22.20.8':
     dependencies:
       undici-types: 6.21.0
 
@@ -1175,14 +1175,14 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/mocker@5.1.2(vite@7.3.2(@types/node@22.20.7))':
+  '@vitest/mocker@5.1.2(vite@7.3.2(@types/node@22.20.8))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 7.3.2(@types/node@22.20.7)
+      vite: 7.3.2(@types/node@22.20.8)
 
   '@vitest/spy@5.1.2': {}
 
@@ -1333,7 +1333,7 @@ snapshots:
 
   undici-types@6.21.0: {}
 
-  vite@7.3.2(@types/node@22.20.7):
+  vite@7.3.2(@types/node@22.20.8):
     dependencies:
       esbuild: 0.27.7
       fdir: 6.5.0(picomatch@4.0.7)
@@ -1342,13 +1342,13 @@ snapshots:
       rollup: 4.65.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.7
+      '@types/node': 22.20.8
       fsevents: 2.3.3
 
-  vitest@5.1.2(@types/node@22.20.7)(vite@7.3.2(@types/node@22.20.7)):
+  vitest@5.1.2(@types/node@22.20.8)(vite@7.3.2(@types/node@22.20.8)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@7.3.2(@types/node@22.20.7))
+      '@vitest/mocker': 5.1.2(vite@7.3.2(@types/node@22.20.8))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -1359,10 +1359,10 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 7.3.2(@types/node@22.20.7)
+      vite: 7.3.2(@types/node@22.20.8)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 22.20.7
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
 
