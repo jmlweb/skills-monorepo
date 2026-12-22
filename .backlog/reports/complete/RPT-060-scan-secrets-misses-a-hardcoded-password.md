@@ -11,7 +11,7 @@ task-id: TSK-115
 
 ## Observed
 
-The "hardcoded password" pattern in `plugins/dev-workflow/src/commands/scan-secrets.ts` (`CONTENT_PATTERNS`, last entry) expects `:` or `=` right after the key: `(?:password|passwd|pwd)\s*[:=]`. In JSON, and in any object literal with quoted keys, a closing quote sits between the key and the colon, so the pattern never matches. A password in a JSON config file passes the scan.
+The "hardcoded password" pattern in `plugins/dev-workflow/src/commands/scan-secrets.ts:62` (`CONTENT_PATTERNS`, last entry) expects `:` or `=` right after the key: `(?:password|passwd|pwd)\s*[:=]`. In JSON, and in any object literal with quoted keys, a closing quote sits between the key and the colon, so the pattern never matches. A password in a JSON config file passes the scan.
 
 ## Reproduction
 
