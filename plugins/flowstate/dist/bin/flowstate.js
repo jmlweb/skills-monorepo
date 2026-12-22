@@ -27,7 +27,7 @@ import { learningUpdate } from "../commands/learning-update.js";
 import { learningCompress } from "../commands/learning-compress.js";
 import { learningMatch } from "../commands/learning-match.js";
 import { learningUsage } from "../commands/learning-usage.js";
-import { validatePriority, validateComplexity, validateReportType, validateSeverity, validateIdeaDecision, validateReportDecision, validateTitle, validateSingleLine, validateTaskId, } from "../core/types.js";
+import { validatePriority, validateComplexity, validateReportType, validateSeverity, validateIdeaDecision, validateReportDecision, validateTitle, validateSingleLine, validateDecisionTaskId, } from "../core/types.js";
 import { BACKLOG_DIR_ENV, envSettingsSnippet, resolveBacklog, resolveSetupTarget, settingsSnippet, } from "../core/paths.js";
 import { InvalidArgumentError } from "../core/errors.js";
 import { parseArgs, rejectUnknownFlags } from "../core/args.js";
@@ -107,10 +107,10 @@ const COMMAND_HELP = {
     "index-rebuild": "Usage: flowstate index-rebuild [--type <tasks|learnings|all>]\n  GitHub mode has no tasks/index.md: --type tasks reports it as not applicable, and all rebuilds learnings only.",
     "idea-create": "Usage: flowstate idea-create --title <text> --complexity <low|medium|high> [--body <text|->]",
     "idea-list": "Usage: flowstate idea-list [--status <pending|complete|all>] [--limit <n>]\n  Default: pending only.",
-    "idea-move": "Usage: flowstate idea-move <id> --status <approved|discarded> [--task-id <id>]",
+    "idea-move": "Usage: flowstate idea-move <id> --status approved --task-id <TSK-XXX>\n       flowstate idea-move <id> --status discarded\n  --task-id is required with approved and rejected with discarded.",
     "report-create": "Usage: flowstate report-create --title <text> --type <bug|finding|improvement|security> --severity <low|medium|high|critical> [--body <text|->]",
     "report-list": "Usage: flowstate report-list [--status <pending|complete|all>] [--limit <n>]\n  Default: pending only.",
-    "report-move": "Usage: flowstate report-move <id> --status <triaged|discarded> [--task-id <id>]",
+    "report-move": "Usage: flowstate report-move <id> --status triaged --task-id <TSK-XXX>\n       flowstate report-move <id> --status discarded\n  --task-id is required with triaged and rejected with discarded.",
     "learning-create": "Usage: flowstate learning-create --title <text> [--tags t1,t2] [--task <id>] [--body <text|->] [--force true]\n  Refuses (exit 1) when an active learning's title shares half or more of its terms with the new title, naming the duplicate. --force true creates it anyway.\n  The result lists weaker matches under similar, so the caller can merge instead.",
     "learning-search": "Usage: flowstate learning-search [--tags t1,t2] [--query <text> | --similar-to <title>] [--limit <n>] [--body true] [--scope <local|all>]\n  --similar-to is an alias for --query that is left out of the usage log. learning-create runs its own duplicate check.\n  --scope all (default) also reads active learnings from registered sibling backlogs; local reads only this one. Results carry a source column: local, or the owning project's name.",
     "learning-list": "Usage: flowstate learning-list [--status <active|archived|superseded|all>] [--include-archived true] [--all true] [--scope <local|all>]\n  Default: active only. --include-archived and --all are aliases for --status all. --scope defaults to all, as learning-search does.",
@@ -582,10 +582,12 @@ async function main() {
             case "idea-move": {
                 const id = positional[0];
                 if (!id) {
-                    console.error("Usage: flowstate idea-move <id> --status <approved|discarded>");
+                    console.error(COMMAND_HELP["idea-move"]);
                     process.exit(1);
                 }
-                const result = await ideaMove(store, id, validateIdeaDecision(required(flags, "status")), flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined);
+                const status = validateIdeaDecision(required(flags, "status"));
+                const taskId = validateDecisionTaskId(status, flags["task-id"]);
+                const result = await ideaMove(store, id, status, taskId);
                 output(result, json);
                 break;
             }
@@ -622,10 +624,12 @@ async function main() {
             case "report-move": {
                 const id = positional[0];
                 if (!id) {
-                    console.error("Usage: flowstate report-move <id> --status <triaged|discarded>");
+                    console.error(COMMAND_HELP["report-move"]);
                     process.exit(1);
                 }
-                const result = await reportMove(store, id, validateReportDecision(required(flags, "status")), flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined);
+                const status = validateReportDecision(required(flags, "status"));
+                const taskId = validateDecisionTaskId(status, flags["task-id"]);
+                const result = await reportMove(store, id, status, taskId);
                 output(result, json);
                 break;
             }

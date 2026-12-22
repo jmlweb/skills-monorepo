@@ -61,6 +61,7 @@ export type IdeaDecision = Exclude<IdeaStatus, "pending">;
 export type ReportDecision = Exclude<ReportStatus, "pending">;
 export declare const validateIdeaDecision: (v: string) => IdeaDecision;
 export declare const validateReportDecision: (v: string) => ReportDecision;
+export declare const validateDecisionTaskId: (status: IdeaDecision | ReportDecision, taskId: string | undefined) => string | undefined;
 export interface ParsedDocument<T = Record<string, unknown>> {
     readonly frontmatter: T;
     readonly body: string;

@@ -59,10 +59,10 @@ Never store `node <path>` in a shell variable and run `$F ...`: zsh does not wor
 | `flowstate index-rebuild [--type <tasks\|learnings\|all>]` | Rebuild indexes (GitHub mode: learnings only, tasks reported as not applicable) |
 | `flowstate idea-create --title <t> --complexity <c> --body -` | Create idea |
 | `flowstate idea-list [--status <pending\|complete\|all>]` | List ideas (pending by default) |
-| `flowstate idea-move <id> --status <approved\|discarded> [--task-id <TSK-XXX>]` | Move idea |
+| `flowstate idea-move <id> --status <approved --task-id <TSK-XXX>\|discarded>` | Move idea; `--task-id` is required with `approved`, rejected with `discarded` |
 | `flowstate report-create --title <t> --type <t> --severity <s> --body -` | Create report |
 | `flowstate report-list [--status <pending\|complete\|all>]` | List reports (pending by default) |
-| `flowstate report-move <id> --status <triaged\|discarded> [--task-id <TSK-XXX>]` | Move report |
+| `flowstate report-move <id> --status <triaged --task-id <TSK-XXX>\|discarded>` | Move report; `--task-id` is required with `triaged`, rejected with `discarded` |
 | `flowstate learning-create --title <t> --tags <csv> --body - [--task <TSK-XXX>] [--force true]` | Create learning; exits 1 naming the duplicate when the title repeats an active one, unless forced |
 | `flowstate learning-search [--tags <csv>] [--query <text>] [--limit <n>] [--scope local\|all]` | Search active learnings by tags/keywords; `all` (default) includes registered sibling backlogs |
 | `flowstate learning-list [--all true] [--scope local\|all] [--json true]` | List learnings (active only by default; `all` includes sibling backlogs) |
