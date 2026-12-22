@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 17 |
+| Pending | 20 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 94 |
@@ -34,6 +34,9 @@
 | TSK-110 | Fix: release.yml picks the wrong previous tag for prerelease and older-line releases and publishes empty notes | P4 | ci, release | 2026-12-16 |
 | TSK-111 | Fix: session-start hook counts blocked tasks as active or pending | P4 | flowstate, hooks | 2026-12-19 |
 | TSK-112 | Fix: learning-create and learning-update store empty tags | P4 | flowstate, cli, validation | 2026-12-19 |
+| TSK-113 | Fix: scan-secrets skips content hidden by gitattributes, textconv or diff.relative | P3 | dev-workflow, scan-secrets, security | 2026-12-22 |
+| TSK-114 | Fix: dev-workflow, code-hygiene and atlassian-polish CLIs silently ignore unknown flags that carry a value | P3 | dev-workflow, code-hygiene, atlassian-polish, cli, validation | 2026-12-22 |
+| TSK-115 | Fix: scan-secrets misses a hardcoded password under a quoted key such as JSON | P3 | dev-workflow, scan-secrets, security | 2026-12-22 |
 
 ## Recently Completed
 
