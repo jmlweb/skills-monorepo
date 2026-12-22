@@ -5,6 +5,7 @@ import {
   validateReportType,
   validateSeverity,
   validateIdeaDecision,
+  validateDecisionTaskId,
   validateReportDecision,
   validateTitle,
   validateSingleLine,
@@ -117,5 +118,26 @@ describe("validateReportDecision", () => {
   it.each(["pending", "approved", ""])("rejects %j with the expected values", (v) => {
     expect(() => validateReportDecision(v)).toThrow(InvalidArgumentError);
     expect(() => validateReportDecision(v)).toThrow(/triaged, discarded/);
+  });
+});
+
+describe("validateDecisionTaskId", () => {
+  it.each(["approved", "triaged"] as const)("returns the task ID for %s", (status) => {
+    expect(validateDecisionTaskId(status, "TSK-001")).toBe("TSK-001");
+  });
+
+  it.each(["approved", "triaged"] as const)("requires a task ID for %s", (status) => {
+    expect(() => validateDecisionTaskId(status, undefined)).toThrow(InvalidArgumentError);
+    expect(() => validateDecisionTaskId(status, undefined)).toThrow(/requires --task-id/);
+  });
+
+  it("rejects a malformed task ID", () => {
+    expect(() => validateDecisionTaskId("triaged", "banana")).toThrow(/Invalid --task-id/);
+  });
+
+  it("accepts discarded only without a task ID", () => {
+    expect(validateDecisionTaskId("discarded", undefined)).toBeUndefined();
+    expect(() => validateDecisionTaskId("discarded", "TSK-001")).toThrow(InvalidArgumentError);
+    expect(() => validateDecisionTaskId("discarded", "TSK-001")).toThrow(/does not accept --task-id/);
   });
 });
