@@ -1,7 +1,7 @@
 ---
 name: flowstate
 description: Explains the flowstate backlog layout, ID formats and the full CLI command table, for backlog operations no dedicated skill covers. Use when the user asks "where is the backlog stored", "which flowstate command does this", "rebuild the backlog index", or "what does a PLN or RPT ID mean", or when a project with a .backlog/ directory needs a raw CLI call. Not for adding, starting or finishing a task (use add-task, start-task, complete-task) or a status summary (use overview).
-version: 2.20.0
+version: 2.20.1
 ---
 
 # Flowstate - Backlog Management System
