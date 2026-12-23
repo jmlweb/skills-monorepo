@@ -1,6 +1,6 @@
 {
   "name": "@jmlweb/code-hygiene",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Code hygiene tools for Claude Code: test pruning, hardening, deslop, UI verification, docs audits and README media",
   "type": "module",
   "engines": {

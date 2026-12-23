@@ -26,7 +26,7 @@
       "name": "code-hygiene",
       "source": "./plugins/code-hygiene",
       "description": "Code hygiene tools that need no git host — test pruning, test hardening, deslop, UI verification, docs audits and README media.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "keywords": [
         "tests",
         "documentation",
@@ -54,7 +54,7 @@
       "name": "flowstate",
       "source": "./plugins/flowstate",
       "description": "Backlog management for Claude Code — tasks, ideas, reports, and learnings, all in plain files.",
-      "version": "2.20.0",
+      "version": "2.20.1",
       "keywords": [
         "backlog",
         "tasks",
