@@ -4,8 +4,6 @@ argument-hint: [targets | recent]
 description: Audits named code for the bug classes this repo has really shipped and proves each bug with a failing test before fixing it.
 disable-model-invocation: true
 allowed-tools: Read, Edit, Write, Grep, Glob, Bash
-model: sonnet
-effort: high
 ---
 
 # Harden

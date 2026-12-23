@@ -1,6 +1,6 @@
 ---
 name: learnings
-description: Searches and displays past learnings. Use when the user says "check learnings", "what did we learn about", "search knowledge", or "show learnings", or at the start of a work session. Not for capturing a new insight (use add-learning).
+description: Searches and displays past learnings. Use when the user says "check learnings", "what did we learn about", "search knowledge", or "show learnings". Not for capturing a new insight (use add-learning).
 argument-hint: [search term or tag]
 allowed-tools: [Read, "Bash(node:*)", Glob]
 model: haiku
@@ -84,8 +84,6 @@ Done when: the full learning body is displayed, or no ID was selected.
 
 ## Usage Tips
 
-- Run `/flowstate:learnings` at the start of a work session to review recent insights
-- Search by tag to find relevant learnings for your current task
 - Results whose `source` is not `local` belong to another project: read them from their `backlog` path, never edit or archive them.
 - `learning-search` only returns active learnings — archived and superseded entries are excluded so stale insights don't surface as live context
 - To browse archived entries explicitly, run `learning-list --status archived` (or `--include-archived true` for active + archived + superseded)

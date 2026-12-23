@@ -4,8 +4,6 @@ argument-hint: [path or doc]
 description: Records terminal GIFs or web screenshots for a README or doc and embeds them after you approve the shot list and the diff.
 disable-model-invocation: true
 allowed-tools: Read, Edit, Write, Grep, Glob, Bash(git:*), Bash(vhs:*), Bash(ffmpeg:*), Bash(npx:*), Bash(node:*), Bash(mktemp:*), Bash(mkdir:*), Bash(command:*)
-model: sonnet
-effort: medium
 ---
 
 # README Media

@@ -3,7 +3,6 @@ name: complete-task
 description: Verifies acceptance-criteria evidence, captures learnings, and moves a task to done. Use when the user says "done with task", "complete task", "mark as done", or "finish task", or when all acceptance criteria are met. Not for recording partial progress (use log-progress).
 argument-hint: [task ID or number]
 allowed-tools: [Read, Bash, Glob, Grep]
-model: haiku
 ---
 
 # Complete Task

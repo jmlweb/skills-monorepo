@@ -4,8 +4,6 @@ description: Reviews pending ideas and approves, discards or revises each one.
 disable-model-invocation: true
 argument-hint: [idea ID]
 allowed-tools: [Read, Edit, "Bash(node:*)", "Bash(git:*)", Glob, Grep]
-model: sonnet
-effort: medium
 ---
 
 # Review Idea
@@ -48,8 +46,6 @@ Complexity: {{COMPLEXITY}} | Created: {{DATE}}
 ### Risks
 ...
 ```
-
-Done when: the summary block is printed.
 
 ### 3. Audit the Idea
 

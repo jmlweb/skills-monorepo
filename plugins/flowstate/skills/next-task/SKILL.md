@@ -2,8 +2,6 @@
 name: next-task
 description: Recommends the best task to start next, or a parallel-safe group of up to 3. Use when the user asks "what should I work on?", "next task", "what's the priority?", or "what's next". Not for a full status dump (use overview).
 allowed-tools: [Read, "Bash(node:*)", Glob, Grep]
-model: sonnet
-effort: medium
 ---
 
 # Next Task

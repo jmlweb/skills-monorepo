@@ -3,7 +3,6 @@ name: start-task
 description: Moves a task from pending to active, surfaces relevant learnings, and begins implementation. Use when the user says "start task", "begin working on", "pick up task", or "work on TSK-XXX". Not for choosing which task (use next-task).
 argument-hint: [task ID, number, or a description of new work]
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-model: haiku
 ---
 
 # Start Task
@@ -92,8 +91,3 @@ Reminders: /flowstate:add-learning · /flowstate:block-task · /flowstate:comple
 After printing the summary, proceed directly: read the relevant code, make changes, run tests.
 
 Done when: the summary block is printed and implementation has begun.
-
-## Notes
-
-- Multiple tasks can be active simultaneously
-- Starting a task leaves other tasks free to start

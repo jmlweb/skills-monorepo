@@ -4,7 +4,7 @@ Companion to `AGENTS.md`. The rules file holds the map, invariants and conventio
 file holds the longer material an agent reads when it reaches the matching step: the
 mistakes to avoid, the per-deliverable checklist, and the release mechanics.
 
-## Named mistakes a weaker model makes here — and the rule that prevents each
+## Named mistakes made in this repo — and the rule that prevents each
 
 1. **Edits `dist/` directly** (it's right there in the diff). → `dist/` is generated; edit
    `src/`, let the pre-commit hook rebuild. If you must rebuild manually: `pnpm build`, then
@@ -124,7 +124,7 @@ Every box checked, or the deliverable isn't done. "Looks right" is not a criteri
 **New or edited skill**
 - [ ] `pnpm lint:skills` has no errors and no new warnings (it checks: name == dir, frontmatter
       key allowlist, description ≤1024 chars / one line / ≥3 quoted triggers, body ≤150 lines,
-      haiku-no-effort / sonnet+effort tiering, no bare `Bash` in `allowed-tools`,
+      no `model`/`effort` outside `context: fork` and allowlisted lookup skills, no bare `Bash` in `allowed-tools`,
       `${CLAUDE_PLUGIN_ROOT}` paths, CLI subcommands exist, README lists the skill).
       Exemptions live in the script, never in frontmatter
 - [ ] Invocation mode chosen: user-invoked (`disable-model-invocation: true`, one-line description) or model-invoked (router description)

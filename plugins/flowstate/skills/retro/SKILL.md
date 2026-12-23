@@ -4,8 +4,6 @@ description: Review a session and turn its mistakes into durable fixes, most sev
 argument-hint: [session-log-path]
 disable-model-invocation: true
 allowed-tools: [Read, Grep, Glob, "Bash(node:*)", "Bash(git:*)"]
-model: sonnet
-effort: high
 ---
 
 # Retro
@@ -96,5 +94,3 @@ Retro complete: {{N}} incidents, {{M}} candidates
   Proposals (user-global): {{count}}
   Skipped: {{count}}
 ```
-
-Done when: the confirmation block is printed.

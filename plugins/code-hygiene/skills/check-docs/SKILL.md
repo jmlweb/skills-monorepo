@@ -3,8 +3,6 @@ name: check-docs
 argument-hint: [path or scope]
 description: Finds drift between project docs (README, CLAUDE.md, AGENTS.md, docs/) and the code, and docs filed in the wrong tier. Use when the user says "check docs", "are the docs up to date?", "audit the docs", or "docs check before a release". Not for markdown style (use a linter) or reviewing a pull request (use review-pr).
 allowed-tools: Read, Edit, Write, Grep, Glob, Agent, Bash(git:*), Bash(test:*), Bash(wc:*)
-model: sonnet
-effort: medium
 ---
 
 # Check Docs
@@ -102,8 +100,6 @@ Done when: each shown diff has been confirmed, edited or declined.
 ```
 Docs audit: <N> findings (<critical>/<high>/<medium>/<low>) across <F> files · <K> fixes applied
 ```
-
-Done when: the line is printed.
 
 ## Notes
 

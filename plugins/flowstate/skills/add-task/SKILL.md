@@ -3,7 +3,6 @@ name: add-task
 description: Grooms a request into a backlog task with priority, tags and acceptance criteria. Use when the user says "add task", "new task", "create a ticket", "file a TODO", or "I need to do X". Not for bugs or findings (use report) or implementation plans (use idea).
 argument-hint: [task description]
 allowed-tools: [Read, "Bash(node:*)", Glob, Grep]
-model: haiku
 ---
 
 # Add Task

@@ -3,7 +3,6 @@ name: report
 description: Files a structured bug, finding, improvement or security report for later triage. Use when the user says "found a bug", "report issue", "file a finding", "security concern", or when something unexpected is observed. Not for planned work (use add-task).
 argument-hint: [report description]
 allowed-tools: [Read, "Bash(node:*)", Glob, Grep]
-model: haiku
 ---
 
 # File Report
@@ -77,5 +76,3 @@ Filed RPT-{{ID}}: {{TITLE}}
 
 Next: /flowstate:triage-report RPT-{{ID}}
 ```
-
-Done when: the confirmation block is printed.

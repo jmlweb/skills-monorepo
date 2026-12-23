@@ -3,8 +3,6 @@ name: deslop
 argument-hint: [base branch]
 description: Strips LLM-style comments from the code a branch added, keeping only comments that explain why. Use when the user says "deslop", "remove AI comments", "clean up the comments in my branch", "strip the LLM slop", or "/deslop". Not for auditing docs or Markdown (use check-docs) or reviewing a pull request (use review-pr).
 allowed-tools: Read, Edit, Bash(git:*)
-model: sonnet
-effort: medium
 ---
 
 # Deslop
@@ -91,5 +89,3 @@ Done when: each selected item is gone and the diff touches no code tokens.
 Deslop: removed <K> of <N> flagged comments across <F> files (base <base>)
 Kept <M-K> comments. Review with `git diff`; nothing is committed.
 ```
-
-Done when: the block is printed.
