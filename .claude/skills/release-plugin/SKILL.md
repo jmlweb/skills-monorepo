@@ -4,8 +4,6 @@ description: Runs the full release flow for a plugin: bump, commit, tag, push, v
 disable-model-invocation: true
 argument-hint: [plugin] [patch|minor|major|x.y.z]
 allowed-tools: [Read, Grep, Bash(git:*), Bash(pnpm:*), Bash(gh:*), Bash(node:*), Bash(ls:*)]
-model: sonnet
-effort: medium
 ---
 
 # Release Plugin

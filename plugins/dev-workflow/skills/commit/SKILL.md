@@ -3,8 +3,6 @@ name: commit
 argument-hint: [commit message]
 description: Creates a Conventional Commits commit from the staged changes. Use when the user says "commit", "commit these changes", "save my progress", or "commit what I have". Not for Changesets entries (use changeset) or opening a pull request (use open-pr).
 allowed-tools: Read, Grep, Bash(git:*), Bash(test:*)
-model: sonnet
-effort: medium
 ---
 
 # Commit

@@ -3,13 +3,9 @@ name: review-pr
 argument-hint: [PR number or URL] [--all]
 description: Reviews a GitHub pull request for standards and spec fit, ending in a risk matrix and merge recommendation. Use when the user says "review PR", "review this pull request", "/review-pr", "review PR 42", "get feedback from specialized agents before merge", or pastes a GitHub PR URL. Not for stripping comments (use deslop) or explaining red CI (use ci-triage).
 allowed-tools: Read, Write, Grep, Agent, Bash(gh:*), Bash(git:*), Bash(command:*)
-model: sonnet
-effort: medium
 ---
 
 # Review PR
-
-Review a pull request by dispatching specialized agents in parallel and aggregating their findings into a single structured report.
 
 ## Arguments
 
@@ -55,18 +51,14 @@ Done when: size and areas are stated.
 
 ### 3. Dispatch reviewers (parallel)
 
-Always run **code-reviewer**: conventions, types, exports, error handling, naming.
+Each reviewer is a `general-purpose` Agent with `model: "sonnet"` (an unpinned model inherits the caller's), all dispatched in one message. One reviewer per lens the diff calls for:
 
-Conditionally add, based on the diff:
+- **Code** (always) — conventions, types, exports, error handling, naming. Checklist section `Code Quality`, plus the full `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/smells.md`, so its findings cover repo rules and the smell baseline.
+- **Security** — the diff touches auth/authorization, sensitive data, env vars, DB queries, file uploads, payments or CORS/CSP. Section `Security`; apply OWASP Top 10.
+- **Tests** — new user-facing flows, API endpoints or UI changes that need integration/E2E coverage. Section `Testing`.
+- **Architecture** — new app or service structure, a state-management migration or a schema overhaul. Section `Performance`, plus fit with the existing structure.
 
-- **security-reviewer** — auth/authorization, sensitive data, env vars, DB queries, file uploads, payments, CORS/CSP. Apply OWASP Top 10.
-- **qa-engineer** — new user-facing flows, API endpoints, UI changes that need integration/E2E coverage.
-- **frontend-architect** — new app structure or state-management migration.
-- **backend-architect** — new service architecture or schema overhaul.
-
-The code-reviewer also gets the full `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/smells.md` pasted after its checklist section, so its findings cover the Standards axis (repo rules plus the smell baseline).
-
-Each agent applies the relevant section of `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/checklists.md` and returns findings in its `Finding format` — paste both into the agent's prompt (subagents don't inherit this skill's context). Format: one line per finding, `path:line: <severity>: <finding>`, severity one of Critical, Must Fix, Should Fix, Nice to Have, Info. If an agent fails, continue with the rest and note the gap.
+A subagent sees nothing of this skill, so each prompt carries the diff, the lens, and the pasted text of its section and of `Finding format` from `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/checklists.md`. Findings come back one per line, `path:line: <severity>: <finding>`, severity one of Critical, Must Fix, Should Fix, Nice to Have, Info. If an agent fails, continue with the rest and note the gap.
 
 **Spec axis (general-purpose agent).** Judge whether the diff does what the originating task asked, separately from Standards. Find the spec in this order and stop at the first hit:
 
@@ -75,13 +67,13 @@ Each agent applies the relevant section of `${CLAUDE_PLUGIN_ROOT}/skills/review-
 3. **PR body or linked GitHub issue** (`gh issue view <n> --json title,body`): the acceptance criteria or requirements section.
 4. **Nothing found** → skip the Spec axis and write "no spec available" in the report.
 
-Dispatch a `general-purpose` Agent with `model: "sonnet"` (plugin skills cannot be a `subagent_type`; an unpinned model inherits the caller's) with the spec text, the diff, and `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/spec-brief.md` pasted into the prompt. It returns lines in the same `path:line: <severity>: <finding>` format, each quoting the criterion. If it fails, note the gap. The spec source works without flowstate installed.
+Dispatch one more `general-purpose` Agent with `model: "sonnet"`, in the same message as the reviewers, with the spec text, the diff, and `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/spec-brief.md` pasted into the prompt. It returns lines in the same `path:line: <severity>: <finding>` format, each quoting the criterion. If it fails, note the gap. The spec source works without flowstate installed.
 
 Done when: every dispatched agent has returned findings or a noted gap.
 
 ### 4. Aggregate
 
-1. Collect every agent's finding lines. Standards findings (code-reviewer, security, QA, architects) and Spec findings stay in separate axes. Number them globally in order across both axes, `#1`, `#2`, … (numbers stay stable across agents, axes and filters).
+1. Collect every agent's finding lines. Standards findings (the Code, Security, Tests and Architecture reviewers) and Spec findings stay in separate axes. Number them globally in order across both axes, `#1`, `#2`, … (numbers stay stable across agents, axes and filters).
 2. Fill `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/report-template.md` with all findings, the CI check result, and the risk matrix. Keep finding text verbatim. Write the full, unfiltered report to `review.md` in the current directory (temporary file, left uncommitted).
 3. Show the user each axis filtered to Critical, Must Fix and Should Fix; with `--all`, include Nice to Have and Info. Each axis keeps its own summary naming its worst finding; the axes are never merged or re-ranked against each other. Tell the user the full report is in `review.md`.
 

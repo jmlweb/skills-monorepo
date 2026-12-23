@@ -26,8 +26,8 @@ Typical no-ops:
 Keep a sentence when it encodes something the model cannot infer: a repo convention, an
 ordering constraint, a tool quirk, a decision already made.
 
-Judging "would it obey anyway" is relative to the model tier the skill runs on. When
-unsure, delete the sentence, run the skill once, and restore it only if behaviour
+Skills inherit the session's model, so judge "would it obey anyway" against a current
+frontier model, and keep what is a repo fact rather than a reasoning aid. When unsure, delete the sentence, run the skill once, and restore it only if behaviour
 regressed.
 
 Done when: the pass finds nothing more to delete, and one real invocation behaves like
@@ -66,10 +66,14 @@ associates with the behaviour and use it consistently.
 Done when: no instruction of more than one clause appears twice; each repeat is replaced
 by the leading word.
 
-## 4. End every step with a checkable completion criterion
+## 4. Give a checkable completion criterion where the end is not obvious
 
-A step is done when something observable says so. Without it the model decides for
-itself when to move on, and the decision varies from run to run.
+A step whose end the model would have to judge (a search, a classification, a loop, a
+wait for the user) is done when something observable says so. Without it the model
+decides for itself when to move on, and the decision varies from run to run.
+
+A step that runs one command or prints one block ends when it has: "Done when: the block
+is printed" is a no-op (rule 1). Leave those steps without a criterion.
 
 Write the criterion as the last line of the step, phrased as a condition:
 
@@ -94,7 +98,8 @@ second reader could check them without asking the author.
 The skill as a whole needs one too: the confirmation block is the proof the workflow
 reached its end state.
 
-Done when: each numbered step ends with a condition a second reader could verify.
+Done when: each step with a judged end has a condition a second reader could verify, and no
+criterion restates its own step.
 
 ## 5. Disclose progressively
 
@@ -221,6 +226,17 @@ of range. Lead with a recommendation the user accepts with "yes" (`shared/grilli
 
 Done when: no menu follows a numbered list with numbers of its own.
 
+## Subagents a skill spawns
+
+- Name a `subagent_type` that exists everywhere the plugin is installed: `general-purpose`,
+  or an agent the plugin ships (`<plugin>:<agent>`). A persona name such as `code-reviewer`
+  resolves only on machines that happen to define it.
+- Pin `model` on every spawn; an unpinned one inherits the caller's model (LRN-049).
+- The subagent sees its prompt and nothing else: paste the text it needs, not a path into
+  this conversation.
+
+Done when: every `Agent` call in the skill names an existing type and a model.
+
 ## Calling other skills
 
 One convention, so a reader can tell an instruction from a suggestion:
@@ -241,7 +257,7 @@ slash-command suggestion, never a bare skill name.
 - [ ] No-op pass done; one real invocation behaves as intended
 - [ ] No prohibition without a positive rewrite or a stated reason
 - [ ] Repeated phrases collapsed into one leading word
-- [ ] Every step ends with a checkable condition
+- [ ] Every step with a judged end has a checkable condition; none restates its step
 - [ ] Body at most 150 lines; extra detail disclosed with a conditional pointer
 - [ ] Description follows the router shape; Rationalizations only on discipline skills
 - [ ] Setup pointers present only for hard dependencies

@@ -4,8 +4,6 @@ argument-hint: [PR number or URL] [--merge]
 description: Drives your open pull request to a mergeable state.
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Grep, Skill, Agent, Bash(node:*), Bash(gh:*), Bash(git:*), Bash(command:*), Bash(pnpm:*), Bash(npm:*)
-model: sonnet
-effort: medium
 ---
 
 # PR Ready
@@ -131,8 +129,6 @@ PR #<n> — <title>
 Branch: up to date · CI: <green|red|pending> · Threads: <fixed>/<total> resolved, <k> need you
 Remaining: <list, or "nothing — ready to merge">
 ```
-
-Done when: the block is printed.
 
 ## Errors
 

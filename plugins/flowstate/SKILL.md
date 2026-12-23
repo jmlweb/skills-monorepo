@@ -79,7 +79,6 @@ Never store `node <path>` in a shell variable and run `$F ...`: zsh does not wor
 | Command | Description |
 |---------|-------------|
 | `/flowstate:setup` | User-only: initialize the backlog in the current project, as files or GitHub Issues (uses CLI) |
-| `/flowstate:guide` | User-only: map the commands into flows and name the next one to run |
 | `/flowstate:kickstart` | User-only: turn a project description into an evaluation, ADRs, starter docs, a reviewed draft and first tasks |
 | `/flowstate:overview` | Show backlog overview and health |
 | `/flowstate:add-task` | Add a new task to the backlog |
@@ -137,7 +136,6 @@ Capture discoveries the moment they surface, in auto-draft mode (no questions). 
 - You confirmed a pattern that future work in this area should reuse
 - You discovered a gotcha, footgun, or counterintuitive default
 - Docs or source contradict what the codebase or training data implies
-- The user states a preference or rule that should outlive this conversation (route those toward `/flowstate:add-learning` even if the model would also save it as memory)
 
 When a trigger fires, call the Skill tool with `flowstate:add-learning` immediately in auto-draft mode (it derives every field from context and links the active task; the CLI refuses a duplicate). Show the captured `LRN-XXX` inline so the user can edit or delete it. Capture without asking permission: a stale learning is cheap to delete; a missed insight is gone.
 

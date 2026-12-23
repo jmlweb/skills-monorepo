@@ -3,8 +3,6 @@ name: open-pr
 argument-hint: [--template <path>] [--ready] [--base <branch>]
 description: Opens the current branch as a draft GitHub pull request with a human-first description. Use when the user says "open a PR", "create a pull request", "open-pr", "make a PR for this branch", or "submit this branch". Not for an existing PR (use pr-ready) or committing (use commit).
 allowed-tools: Read, Agent, Bash(git:*), Bash(gh:*), Bash(node:*)
-model: sonnet
-effort: medium
 ---
 
 # Open PR
@@ -51,7 +49,7 @@ Done when: the scan exits 0.
 
 ### 3. Review the diff
 
-Dispatch `code-reviewer` (unavailable → `general-purpose`, same prompt) with `git diff origin/<base>...HEAD`, the `Finding format` and `Code Quality` sections of `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/checklists.md`, and the full `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/smells.md` pasted into the prompt (subagents don't inherit this skill's context). When the diff touches auth, env vars, payments or DB queries, also dispatch `security-reviewer` in parallel with the `Security` section. An agent that fails is noted as a gap; the run continues.
+Dispatch a `general-purpose` Agent with `model: "sonnet"` (an unpinned model inherits the caller's) as code reviewer, with `git diff origin/<base>...HEAD`, the `Finding format` and `Code Quality` sections of `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/checklists.md`, and the full `${CLAUDE_PLUGIN_ROOT}/skills/review-pr/assets/smells.md` pasted into the prompt (subagents don't inherit this skill's context). When the diff touches auth, env vars, payments or DB queries, also dispatch a second one in the same message as security reviewer, with the `Security` section in place of `Code Quality` and the smells. An agent that fails is noted as a gap; the run continues.
 
 Keep the Critical, Must Fix and Should Fix lines for step 7. Findings are for the user only: never pass them to `pr-writer` or put them in the PR body.
 

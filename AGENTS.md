@@ -26,7 +26,7 @@ invariants below.
 ```
 .claude-plugin/marketplace.json   # marketplace definition; versions mirrored from plugins
 plugins/
-├── flowstate/                    # backlog manager: 22 skills + 1 agent + zero-dep TS CLI
+├── flowstate/                    # backlog manager: 21 skills + 1 agent + zero-dep TS CLI
 │   ├── .claude-plugin/plugin.json
 │   ├── SKILL.md                  # reference skill (flowstate:flowstate), loaded via "./" in plugin.json skills — carries a version: field
 │   ├── skills/<name>/SKILL.md    # one dir per slash command
@@ -134,13 +134,18 @@ Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI �
 
 - One directory per skill: `skills/<name>/SKILL.md`, dir name == frontmatter `name`.
 - Frontmatter fields in use: `name`, `description`, `argument-hint` (optional),
-  `allowed-tools` (minimal set, prefer scoped `Bash(git:*)` over bare `Bash`), `model`, `effort`,
-  `context: fork` + `background: false` (only on skills with no user questions and no
+  `allowed-tools` (minimal set, prefer scoped `Bash(git:*)` over bare `Bash`),
+  `context: fork` + `background: false` + `model` (+ `effort`) (only on skills with no user questions and no
   dependence on the conversation: the subagent sees the skill text and arguments, nothing
   else; `background: false` makes the turn wait for its report).
-- **Model tiering:** deterministic CRUD skills → `model: haiku`, no `effort`. Judgment skills
-  (planning, triage, review, compression) → `model: sonnet` + `effort: medium` (or `high` for
-  the heaviest, e.g. flowstate `idea`).
+- **Model pins.** A skill's `model` or `effort` replaces the session's for the rest of the
+  turn, so it downgrades whatever follows (a pinned `start-task` implemented on Haiku). Skills
+  that judge, draft or lead into more work set neither. `model: haiku` stays only on lookup
+  and setup skills that print CLI output and end the turn (`overview`, `learnings`, `setup`,
+  `atlassian-setup`; allowlisted in `scripts/lint-skills.mjs`). What runs as its own subagent
+  always names a model: `context: fork` skills, `agents/*.md`, and every `Agent` spawn a skill
+  makes (`model: "sonnet"` unless the job needs more; an unpinned spawn inherits the
+  caller's, LRN-049). `pnpm lint:skills` enforces it (`model-pin`).
 - **Description is the router.** Third person: one clause on the outcome (never steps or
   tools), then ≥3 quoted user phrases ("add task", "new task"), then "Not for X (use Y)"
   when a sibling could be confused. Shape and examples: `docs/writing-skills.md` §6.
@@ -186,8 +191,8 @@ Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI �
   whose tags touch your task. That's what the index is for.
 - Every new/renamed skill: update the plugin README's command table and run
   `claude plugin validate .` before considering it done.
-- Adding, renaming or removing a flowstate skill also updates `plugins/flowstate/skills/guide/SKILL.md`
-  and the `plugins/flowstate/SKILL.md` command table ("a router that lies is worse than none").
+- Adding, renaming or removing a flowstate skill also updates the `plugins/flowstate/SKILL.md`
+  command table ("a router that lies is worse than none").
 - Functions returning collections must distinguish "empty" from "lookup failed" — throw or
   validate the directory exists; never `catch → return []` (LRN-001, caused real bug RPT-003).
 

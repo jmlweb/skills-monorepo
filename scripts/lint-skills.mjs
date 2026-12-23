@@ -34,7 +34,7 @@ const SEVERITY = {
   'description-single-line': 'error',
   'description-triggers': 'warn',
   'body-length': 'warn',
-  'model-tier': 'error',
+  'model-pin': 'error',
   'bash-scoped': 'warn',
   'plugin-root-path': 'warn',
   'cli-contract': 'error',
@@ -51,6 +51,12 @@ const EXEMPTIONS = {
   'plugins/flowstate/skills/check-task/SKILL.md': ['bash-scoped'],
   'plugins/flowstate/skills/complete-task/SKILL.md': ['bash-scoped'],
   'plugins/flowstate/skills/start-task/SKILL.md': ['bash-scoped'],
+  // Lookup and setup skills: they print what the CLI returns and end the turn, so the Haiku
+  // pin costs no judgment and its output is far cheaper than the session model's.
+  'plugins/flowstate/skills/overview/SKILL.md': ['model-pin'],
+  'plugins/flowstate/skills/learnings/SKILL.md': ['model-pin'],
+  'plugins/flowstate/skills/setup/SKILL.md': ['model-pin'],
+  'plugins/atlassian-polish/skills/atlassian-setup/SKILL.md': ['model-pin'],
 }
 
 /** Reads a flat `key: value` frontmatter block; returns null when it is missing or unterminated. */
@@ -252,11 +258,15 @@ function lintSkill(root, target, getHelp) {
     add('body-length', `body is ${bodyLines} lines (max ${MAX_BODY_LINES})`)
   }
 
-  if (fields.model === 'haiku' && 'effort' in fields) {
-    add('model-tier', 'haiku skills must not set `effort`')
+  // An inline skill's `model` replaces the session model for the rest of the turn, so it
+  // downgrades whatever work follows. A forked skill runs as its own subagent and names one
+  // (an unpinned subagent inherits the caller's model); lookup skills are exempted above.
+  const forked = fields.context === 'fork'
+  for (const key of ['model', 'effort'].filter((k) => !forked && k in fields)) {
+    add('model-pin', `inline skills inherit the session's ${key}; remove \`${key}\` (only \`context: fork\` skills set it)`)
   }
-  if (fields.model === 'sonnet' && !['medium', 'high'].includes(fields.effort ?? '')) {
-    add('model-tier', 'sonnet skills require `effort: medium` or `effort: high`')
+  if (forked && !('model' in fields)) {
+    add('model-pin', '`context: fork` skills must set `model`')
   }
 
   // A bare `Bash` grants every command; `Bash(node:*)`-style prefixes keep the grant minimal.

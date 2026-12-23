@@ -29,16 +29,16 @@ Use this template to aggregate all agent outputs into the final review. Findings
 **Summary**: {worst Standards finding, or "no findings"}
 
 ### Code Review
-{code-reviewer findings, each `#N path:line: severity: finding`}
+{Code reviewer findings, each `#N path:line: severity: finding`}
 
 ### Security Review
-{security-reviewer output if applicable}
+{Security reviewer findings, if dispatched}
 
 ### Test Coverage
-{qa-engineer output if applicable}
+{Tests reviewer findings, if dispatched}
 
 ### Architecture
-{architect outputs if applicable}
+{Architecture reviewer findings, if dispatched}
 
 ## Spec
 **Source**: {task/report ID and where found | PR body | linked issue | no spec available}

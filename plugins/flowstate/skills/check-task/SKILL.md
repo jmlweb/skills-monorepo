@@ -3,8 +3,6 @@ name: check-task
 description: Reports whether a task's declared status matches what the codebase implements, for one task or the whole backlog. Use when the user says "check task status", "verify implementation", "is this task really done", or "backlog health check". Not for finishing a task (use complete-task).
 argument-hint: [task ID or number]
 allowed-tools: [Read, Bash, Glob, Grep]
-model: sonnet
-effort: medium
 ---
 
 # Check Task
@@ -95,8 +93,6 @@ Recommended: {{action}}
 
 Summary: {{N}} tasks need attention
 ```
-
-Done when: the report block is printed.
 
 ### 6. Offer Fixes
 

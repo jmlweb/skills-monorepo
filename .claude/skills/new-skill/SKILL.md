@@ -1,16 +1,14 @@
 ---
 name: new-skill
-description: Scaffold a new skill inside an existing plugin following house conventions — frontmatter, model tiering, trigger-rich description, CLI-mutates/skill-orchestrates split, README table, validation. Use when the user says "add a skill", "new skill", "create a slash command", or "scaffold a skill for <plugin>". Not for a whole new plugin (use new-plugin) or for project-local .claude/skills.
+description: Scaffold a new skill inside an existing plugin following house conventions — frontmatter, trigger-rich description, CLI-mutates/skill-orchestrates split, README table, validation. Use when the user says "add a skill", "new skill", "create a slash command", or "scaffold a skill for <plugin>". Not for a whole new plugin (use new-plugin) or for project-local .claude/skills.
 argument-hint: [plugin] [skill-name] [purpose]
 allowed-tools: [Read, Write, Edit, Grep, Glob, Bash(claude:*), Bash(ls:*), Bash(node:*)]
-model: sonnet
-effort: medium
 ---
 
 # New Skill
 
 Add a skill to an existing plugin so it passes review on the first try: correct frontmatter,
-routing description, right model tier, minimal tools, README updated, validation green.
+routing description, minimal tools, README updated, validation green.
 
 ## Arguments
 
@@ -29,15 +27,15 @@ Interview for whatever is missing, one question at a time:
 
 ## Workflow
 
-### 1. Pick the model tier
+### 1. Pick inline or forked
 
-- Deterministic CRUD / formatting / lookups → `model: haiku`, no `effort`.
-- Judgment (planning, triage, review, rewriting) → `model: sonnet` + `effort: medium`
-  (`high` only for heavy planning like flowstate's `idea`).
+- Inline (default): the skill runs in the conversation and inherits the session's model and
+  effort. Set neither `model` nor `effort`. Exception: a lookup skill that prints CLI output
+  and ends the turn takes `model: haiku` plus a `model-pin` exemption in `scripts/lint-skills.mjs`.
+- Forked: only when the skill asks the user nothing and needs nothing from the conversation.
+  Set `context: fork`, `background: false`, `model: sonnet` and `effort: medium`.
 
-State the choice and why in one line.
-
-Done when: tier is stated in one line with its reason.
+Done when: the choice is stated in one line with its reason.
 
 ### 2. Pick the invocation mode
 
@@ -67,8 +65,6 @@ name: <name>
 description: <from step 2>
 argument-hint: [<args>]        # omit if no arguments
 allowed-tools: [<minimal set — scope Bash, e.g. Bash(git:*)>]
-model: <haiku|sonnet>
-effort: <medium|high>          # sonnet only
 ---
 
 # <Title>
@@ -90,7 +86,7 @@ effort: <medium|high>          # sonnet only
 <Flowstate mutations:>
 node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" <command> --json true
 
-Done when: <observable condition — CLI output, file state, user answer>.
+Done when: <observable condition; only for a step whose end is judged>.
 
 ## Confirmation
 
@@ -151,7 +147,7 @@ A new skill is a `feat` → next release is at least **minor**. Leave the bump t
 
 ```
 Created /<plugin>:<name>
-Tier:     <model>[/<effort>] — <reason>
+Runs:     <inline | forked on <model>> — <reason>
 Files:    skills/<name>/SKILL.md, README.md row[, root SKILL.md row]
 Validate: pnpm lint:skills ✓, claude plugin validate . ✓
 Release:  pending — needs minor bump (pnpm bump minor) when you next release <plugin>

@@ -3,7 +3,6 @@ name: block-task
 description: Marks a task as blocked with a documented reason, or unblocks it, and lists unblocked alternatives. Use when the user says "blocked by", "can't proceed", "waiting for", "stuck on", or "unblock task". Not for finishing a task (use complete-task).
 argument-hint: [task ID] [reason]
 allowed-tools: [Read, "Bash(node:*)", Glob]
-model: haiku
 ---
 
 # Block Task
@@ -76,8 +75,6 @@ Unblocked alternatives:
 
 /flowstate:report can file this as a finding if it needs broader visibility.
 ```
-
-Done when: the confirmation block is printed.
 
 ## Unblocking
 

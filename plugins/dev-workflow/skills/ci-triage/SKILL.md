@@ -3,8 +3,6 @@ name: ci-triage
 argument-hint: [run URL or PR number]
 description: Explains why a CI run is red and what to do about each failure. Use when the user says "why is CI red", "triage CI", "CI failed", "is this test flaky", or pastes a GitHub Actions run URL. Not for reviewing code (use review-pr).
 allowed-tools: Read, Grep, Bash(gh:*), Bash(git:*), Bash(command:*)
-model: sonnet
-effort: medium
 ---
 
 # CI Triage
