@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blocking, scanLossy } from "./lossy-scan.js";
+import { markdownToAdf } from "./md-to-adf.js";
 
 describe("scanLossy", () => {
   it("flags inline media in the Markdown", () => {
@@ -55,6 +56,24 @@ describe("scanLossy", () => {
     });
     expect(scanLossy({ adf })).toEqual([]);
   });
+
+  it.each(["a  \nb", "a\\\nb"])(
+    "treats hardBreak as safe because md-to-adf re-creates it from %j",
+    (markdown) => {
+      const stored = {
+        type: "doc",
+        version: 1,
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "a" }, { type: "hardBreak" }, { type: "text", text: "b" }],
+          },
+        ],
+      };
+      expect(scanLossy({ adf: JSON.stringify(stored) })).toEqual([]);
+      expect(markdownToAdf(markdown)).toEqual(stored);
+    },
+  );
 
   it("rejects invalid ADF and empty input", () => {
     expect(() => scanLossy({ adf: "{" })).toThrow("not valid JSON");
