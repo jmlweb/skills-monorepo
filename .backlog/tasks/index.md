@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 18 |
+| Pending | 21 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 96 |
@@ -35,6 +35,9 @@
 | TSK-113 | Fix: scan-secrets skips content hidden by gitattributes, textconv or diff.relative | P3 | dev-workflow, scan-secrets, security | 2026-12-22 |
 | TSK-114 | Fix: dev-workflow, code-hygiene and atlassian-polish CLIs silently ignore unknown flags that carry a value | P3 | dev-workflow, code-hygiene, atlassian-polish, cli, validation | 2026-12-22 |
 | TSK-115 | Fix: scan-secrets misses a hardcoded password under a quoted key such as JSON | P3 | dev-workflow, scan-secrets, security | 2026-12-22 |
+| TSK-116 | Fix: scan-secrets preview prints other secrets on the same line in clear | P3 | dev-workflow, scan-secrets, security | 2026-12-25 |
+| TSK-117 | Fix: test-verify-rewrite leaves the rewritten test on disk when it is killed | P3 | code-hygiene, prune-tests | 2026-12-25 |
+| TSK-118 | Fix: read-only zones accept ./ and leading-slash globs that never match | P3 | dev-workflow, read-only-zones | 2026-12-25 |
 
 ## Recently Completed
 
