@@ -82,3 +82,4 @@
 | LRN-076 | git symbolic-ref reads the branch on an unborn HEAD | git, dev-workflow | active | 2026-12-13 |
 | LRN-077 | git reports symlink-to-file replacement as T, not M | dev-workflow, security, git | active | 2026-12-16 |
 | LRN-078 | Turbo fails with Exec format error when the pinned pnpm binary is an install placeholder | pnpm, turbo, tooling | archived | 2026-12-22 |
+| LRN-079 | md-to-adf must carry hard-break markers into parseInline, not resolve them when joining lines | atlassian-polish, adf, md-to-adf | active | 2026-12-25 |
