@@ -131,7 +131,6 @@ Use `/reload-plugins` after making changes.
 |---------|-------------|
 | 🙋 `/flowstate:setup` | Create the backlog (`.backlog/` by default, a [private location](#-private-backlog), or [GitHub Issues](#-github-mode)). Safe to re-run |
 | 🙋 `/flowstate:kickstart [description]` | New project? Grills the idea, then evaluates it honestly: is the need real, what already covers it, does it work for your goal, and what is the riskiest assumption. Drafts ADRs, `AGENTS.md` and an overview, has an independent agent review them, then seeds tasks that start by testing that assumption. Creates the backlog if missing and never overwrites existing files |
-| 🙋 `/flowstate:guide [situation]` | Not sure what to run? Maps the commands into flows and names the next one |
 | `/flowstate:overview` | Stats, active work, and health warnings at a glance |
 
 ### 📝 Tasks
@@ -314,9 +313,9 @@ stateDiagram-v2
     complete --> [*]
 ```
 
-### 🧭 Lost? Ask the guide
+### 🧭 Lost? Just ask
 
-`/flowstate:guide` prints the map above in text form. Give it a situation (*"I found a bug"*, *"I have a vague idea"*) and it names the exact command to run next.
+Describe the situation in plain words (*"I found a bug"*, *"I have a vague idea"*, *"which flowstate command does this?"*) and Claude picks the matching skill or names the command to run.
 
 ---
 

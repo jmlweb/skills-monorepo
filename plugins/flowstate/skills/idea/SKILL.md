@@ -3,8 +3,6 @@ name: idea
 description: Generates a detailed implementation plan for a feature or change before coding begins. Use when the user says "plan this", "how should we implement", "design approach", or when a task needs architectural thinking. Not for work that is already scoped (use add-task).
 argument-hint: [feature description]
 allowed-tools: [Read, "Bash(node:*)", Glob, Grep]
-model: sonnet
-effort: high
 ---
 
 # Generate Idea
@@ -94,5 +92,3 @@ Created PLN-{{ID}}: {{TITLE}}
 
 Next: /flowstate:review-idea PLN-{{ID}}  — Approve, discard, or revise
 ```
-
-Done when: the confirmation block is printed.

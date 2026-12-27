@@ -4,8 +4,6 @@ description: Reviews open tasks against the code and applies the priority, spec 
 disable-model-invocation: true
 argument-hint: [--tag <tag>] [--priority <P1-P4>]
 allowed-tools: [Read, Grep, Glob, "Bash(node:*)"]
-model: sonnet
-effort: medium
 ---
 
 # Groom Tasks

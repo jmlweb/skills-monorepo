@@ -8,6 +8,9 @@ const FENCE_RE = /^\s*(?:(`{3,})([^`]*)|(~{3,})(.*))$/;
 const CLOSE_FENCE_RE = /^\s*(`{3,}|~{3,})\s*$/;
 const RULE_RE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const TABLE_SEP_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+// An odd run of trailing backslashes: an even run is only escaped backslashes.
+const BACKSLASH_BREAK_RE = /(?<!\\)(?:\\\\)*\\$/;
+const SPACES_BREAK_RE = / {2,}$/;
 export function markdownToAdf(markdown, options = {}) {
     const ctx = { newId: options.newId ?? randomUUID };
     const lines = markdown
@@ -87,6 +90,29 @@ function startsBlock(lines, i) {
         text.trimStart().startsWith(">") ||
         isTableStart(lines, i));
 }
+/**
+ * Joins the source lines of one paragraph. A soft wrap becomes a space; a CommonMark hard
+ * break keeps its marker and newline, because only parseInline knows whether it sits in a
+ * code span, where it is no break.
+ */
+function joinLines(lines) {
+    return lines
+        .map((line, i) => {
+        const trimmed = line.trim();
+        if (i === lines.length - 1)
+            return trimmed;
+        if (BACKSLASH_BREAK_RE.test(line))
+            return `${trimmed}\n`;
+        if (SPACES_BREAK_RE.test(line))
+            return `${trimmed}  \n`;
+        return `${trimmed} `;
+    })
+        .join("");
+}
+/** For text that must stay on one line: drops the spaces of a hard break and its newline. */
+function unwrap(value) {
+    return value.replace(/ *\n/g, " ");
+}
 function openFence(text) {
     const m = FENCE_RE.exec(text);
     if (!m)
@@ -163,10 +189,10 @@ function parseBlocks(lines, ctx) {
         while (i < lines.length && !isBlank(lines[i])) {
             if (para.length > 0 && startsBlock(lines, i))
                 break;
-            para.push(lines[i].text.trim());
+            para.push(lines[i].text);
             i++;
         }
-        out.push({ type: "paragraph", content: parseInline(para.join(" "), []) });
+        out.push({ type: "paragraph", content: parseInline(joinLines(para), []) });
     }
     return out;
 }
@@ -224,7 +250,7 @@ function parseList(lines, start, base, ctx) {
         }
         i++;
         const nested = [];
-        const continuation = [body.trim()];
+        const continuation = [body];
         for (;;) {
             const next = lines[i];
             if (next === undefined)
@@ -256,13 +282,13 @@ function parseList(lines, start, base, ctx) {
                 continue;
             }
             if (indent > base && nested.length === 0) {
-                continuation.push(next.text.trim());
+                continuation.push(next.text);
                 i++;
                 continue;
             }
             break;
         }
-        const inline = parseInline(continuation.join(" "), []);
+        const inline = parseInline(joinLines(continuation), []);
         if (kind === "task") {
             if (nested.length > 0) {
                 throw new MarkdownConversionError("nested content under a checklist item is not supported", line.no);
@@ -441,6 +467,17 @@ function parseInline(src, marks) {
     let i = 0;
     while (i < src.length) {
         const c = src[i];
+        if (c === "\n") {
+            buf = buf.trimEnd();
+            flush();
+            out.push({ type: "hardBreak" });
+            i++;
+            continue;
+        }
+        if (c === "\\" && src[i + 1] === "\n") {
+            i++;
+            continue;
+        }
         if (c === "\\" && i + 1 < src.length && /[\\`*_{}[\]()#+\-.!|~>]/.test(src[i + 1])) {
             buf += src[i + 1];
             i += 2;
@@ -450,7 +487,7 @@ function parseInline(src, marks) {
             const end = src.indexOf("`", i + 1);
             if (end > i + 1) {
                 flush();
-                out.push(text(src.slice(i + 1, end), codeMarks(marks)));
+                out.push(text(unwrap(src.slice(i + 1, end)), codeMarks(marks)));
                 i = end + 1;
                 continue;
             }
@@ -492,7 +529,7 @@ function parseInline(src, marks) {
             if (m?.href.startsWith("mention:")) {
                 // [@Name](mention:<accountId>) → real ADF mention; plain text can't notify.
                 flush();
-                const name = m.label.replace(/^@/, "");
+                const name = unwrap(m.label).replace(/^@/, "");
                 out.push({
                     type: "mention",
                     attrs: { id: m.href.slice("mention:".length), text: `@${name}` },
@@ -511,7 +548,7 @@ function parseInline(src, marks) {
             }
         }
         if (c === "h" && !hasLink && !isAlnum(src[i - 1])) {
-            const m = /^https?:\/\/[^\s<>]+/.exec(src.slice(i));
+            const m = /^https?:\/\/(?:(?!\\\n)[^\s<>])+/.exec(src.slice(i));
             if (m) {
                 const url = m[0].replace(/[.,;:!?)]+$/, "");
                 flush();

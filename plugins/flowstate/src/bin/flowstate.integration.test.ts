@@ -511,6 +511,80 @@ describe("CLI integration", () => {
     });
   });
 
+  describe("--task-id must match the decision (RPT-049)", () => {
+    const fail = (...args: string[]) =>
+      spawnSync("node", [CLI, ...args], { cwd: tmp, encoding: "utf-8", env: cleanEnv() });
+
+    const report = {
+      move: "report-move",
+      create: ["report-create", "--title", "r", "--type", "bug", "--severity", "low", "--body", "x"],
+      id: "RPT-001",
+      dir: ".backlog/reports",
+      file: "RPT-001-r.md",
+      linked: "triaged",
+    } as const;
+    const idea = {
+      move: "idea-move",
+      create: ["idea-create", "--title", "r", "--complexity", "low", "--body", "x"],
+      id: "PLN-001",
+      dir: ".backlog/ideas",
+      file: "PLN-001-r.md",
+      linked: "approved",
+    } as const;
+
+    it.each([report, idea])(
+      "$move --status $linked without --task-id exits 1 and leaves the file pending",
+      async ({ move, create, id, dir, file, linked }) => {
+        run("setup", "--project-name", "IntTest");
+        run(...create);
+        const pending = join(tmp, dir, "pending", file);
+        const before = await readFile(pending, "utf-8");
+
+        const result = fail(move, id, "--status", linked);
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(`--status ${linked} requires --task-id <TSK-XXX>`);
+        expect(await readFile(pending, "utf-8")).toBe(before);
+        expect(await readdir(join(tmp, dir, "complete"))).not.toContain(file);
+      },
+    );
+
+    it.each([report, idea])(
+      "$move --status discarded with --task-id exits 1 and leaves the file pending",
+      async ({ move, create, id, dir, file }) => {
+        run("setup", "--project-name", "IntTest");
+        run(...create);
+        const pending = join(tmp, dir, "pending", file);
+        const before = await readFile(pending, "utf-8");
+
+        const result = fail(move, id, "--status", "discarded", "--task-id", "TSK-001");
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("--status discarded does not accept --task-id");
+        expect(await readFile(pending, "utf-8")).toBe(before);
+        expect(await readdir(join(tmp, dir, "complete"))).not.toContain(file);
+      },
+    );
+
+    it.each([report, idea])(
+      "$move --status discarded without --task-id still completes",
+      async ({ move, create, id, dir, file }) => {
+        run("setup", "--project-name", "IntTest");
+        run(...create);
+        run(move, id, "--status", "discarded");
+        const content = await readFile(join(tmp, dir, "complete", file), "utf-8");
+        expect(content).toContain("status: discarded\n");
+        expect(content).not.toContain("task-id:");
+      },
+    );
+
+    it.each([report, idea])("$move --help states when --task-id is required", ({ move, linked }) => {
+      const help = run(move, "--help");
+      expect(help).toContain(`--status ${linked} --task-id <TSK-XXX>`);
+      expect(help).toContain("--status discarded");
+    });
+  });
+
   describe("flag values that would inject frontmatter keys (RPT-028)", () => {
     const fail = (...args: string[]) =>
       spawnSync("node", [CLI, ...args], { cwd: tmp, encoding: "utf-8", env: cleanEnv() });

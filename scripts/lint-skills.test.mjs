@@ -38,7 +38,6 @@ function seed({ fields = {}, body = "# Demo\n", readme, skillName = "alpha", cli
   const base = {
     name: skillName,
     description: GOOD_DESCRIPTION,
-    model: "haiku",
     ...fields,
   };
   write(`plugins/demo/skills/${skillName}/SKILL.md`, frontmatter(base) + body);
@@ -112,7 +111,7 @@ test("description-single-line: errors on folded scalars", () => {
   seed();
   write(
     "plugins/demo/skills/alpha/SKILL.md",
-    `---\nname: alpha\ndescription: >\n  ${GOOD_DESCRIPTION}\nmodel: haiku\n---\n# Demo\n`,
+    `---\nname: alpha\ndescription: >\n  ${GOOD_DESCRIPTION}\n---\n# Demo\n`,
   );
   assert.ok(lintRepo(sandbox).some((f) => f.rule === "description-single-line" && f.severity === "error"));
 });
@@ -146,17 +145,19 @@ test("bash-scoped: warns on bare Bash in any list form, passes scoped grants", (
   assert.deepEqual(lintRepo(sandbox), []);
 });
 
-test("model-tier: haiku forbids effort, sonnet requires medium or high", () => {
-  seed({ fields: { model: "sonnet", effort: "medium" } });
+test("model-pin: only forked skills set model or effort, and they must set model", () => {
+  seed({ fields: { context: "fork", model: "sonnet", effort: "medium" } });
   assert.deepEqual(lintRepo(sandbox), []);
+  seed({ fields: { context: "fork", model: "sonnet" } });
+  assert.deepEqual(lintRepo(sandbox), []);
+  seed({ fields: { model: "haiku" } });
+  assert.deepEqual(rules(lintRepo(sandbox)), ["model-pin"]);
   seed({ fields: { model: "sonnet", effort: "high" } });
-  assert.deepEqual(lintRepo(sandbox), []);
-  seed({ fields: { model: "haiku", effort: "low" } });
-  assert.deepEqual(rules(lintRepo(sandbox)), ["model-tier"]);
-  seed({ fields: { model: "sonnet" } });
-  assert.deepEqual(rules(lintRepo(sandbox)), ["model-tier"]);
-  seed({ fields: { model: "sonnet", effort: "low" } });
-  assert.deepEqual(rules(lintRepo(sandbox)), ["model-tier"]);
+  assert.deepEqual(rules(lintRepo(sandbox)), ["model-pin", "model-pin"]);
+  seed({ fields: { effort: "medium" } });
+  assert.deepEqual(rules(lintRepo(sandbox)), ["model-pin"]);
+  seed({ fields: { context: "fork" } });
+  assert.deepEqual(rules(lintRepo(sandbox)), ["model-pin"]);
 });
 
 test("plugin-root-path: warns on bare shared/ references, accepts prefixed ones", () => {

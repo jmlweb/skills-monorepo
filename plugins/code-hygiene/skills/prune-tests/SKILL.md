@@ -4,8 +4,6 @@ argument-hint: [path or package]
 description: Finds tests that add nothing beyond other tests and proposes verified rewrites; deletes or rewrites only what you approve.
 disable-model-invocation: true
 allowed-tools: Read, Edit, Write, Grep, Glob, Bash(node:*), Bash(git:*), Bash(mktemp:*), Bash(cp:*), Bash(mkdir:*), Bash(pnpm:*), Bash(npm:*), Bash(npx:*), Bash(yarn:*)
-model: sonnet
-effort: medium
 ---
 
 # Prune Tests

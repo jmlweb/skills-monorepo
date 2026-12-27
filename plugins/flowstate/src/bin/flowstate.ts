@@ -40,7 +40,7 @@ import {
   validateReportDecision,
   validateTitle,
   validateSingleLine,
-  validateTaskId,
+  validateDecisionTaskId,
 } from "../core/types.js";
 import {
   BACKLOG_DIR_ENV,
@@ -162,13 +162,13 @@ const COMMAND_HELP: Record<string, string> = {
   "idea-list":
     "Usage: flowstate idea-list [--status <pending|complete|all>] [--limit <n>]\n  Default: pending only.",
   "idea-move":
-    "Usage: flowstate idea-move <id> --status <approved|discarded> [--task-id <id>]",
+    "Usage: flowstate idea-move <id> --status approved --task-id <TSK-XXX>\n       flowstate idea-move <id> --status discarded\n  --task-id is required with approved and rejected with discarded.",
   "report-create":
     "Usage: flowstate report-create --title <text> --type <bug|finding|improvement|security> --severity <low|medium|high|critical> [--body <text|->]",
   "report-list":
     "Usage: flowstate report-list [--status <pending|complete|all>] [--limit <n>]\n  Default: pending only.",
   "report-move":
-    "Usage: flowstate report-move <id> --status <triaged|discarded> [--task-id <id>]",
+    "Usage: flowstate report-move <id> --status triaged --task-id <TSK-XXX>\n       flowstate report-move <id> --status discarded\n  --task-id is required with triaged and rejected with discarded.",
   "learning-create":
     "Usage: flowstate learning-create --title <text> [--tags t1,t2] [--task <id>] [--body <text|->] [--force true]\n  Refuses (exit 1) when an active learning's title shares half or more of its terms with the new title, naming the duplicate. --force true creates it anyway.\n  The result lists weaker matches under similar, so the caller can merge instead.",
   "learning-search":
@@ -712,15 +712,12 @@ async function main(): Promise<void> {
       case "idea-move": {
         const id = positional[0];
         if (!id) {
-          console.error("Usage: flowstate idea-move <id> --status <approved|discarded>");
+          console.error(COMMAND_HELP["idea-move"]);
           process.exit(1);
         }
-        const result = await ideaMove(
-          store,
-          id,
-          validateIdeaDecision(required(flags, "status")),
-          flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined,
-        );
+        const status = validateIdeaDecision(required(flags, "status"));
+        const taskId = validateDecisionTaskId(status, flags["task-id"]);
+        const result = await ideaMove(store, id, status, taskId);
         output(result, json);
         break;
       }
@@ -762,15 +759,12 @@ async function main(): Promise<void> {
       case "report-move": {
         const id = positional[0];
         if (!id) {
-          console.error("Usage: flowstate report-move <id> --status <triaged|discarded>");
+          console.error(COMMAND_HELP["report-move"]);
           process.exit(1);
         }
-        const result = await reportMove(
-          store,
-          id,
-          validateReportDecision(required(flags, "status")),
-          flags["task-id"] !== undefined ? validateTaskId(flags["task-id"]) : undefined,
-        );
+        const status = validateReportDecision(required(flags, "status"));
+        const taskId = validateDecisionTaskId(status, flags["task-id"]);
+        const result = await reportMove(store, id, status, taskId);
         output(result, json);
         break;
       }

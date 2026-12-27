@@ -3,7 +3,6 @@ name: log-progress
 description: Records session progress on a task as dated Progress Log entries and ticks the acceptance criteria now met. Use when the user says "log progress", "update the task", "tick criterion 2", "mark criteria done", "save where I am", or before /clear on unfinished work. Not for finishing a task (use complete-task) or blocking it (use block-task).
 argument-hint: [task ID] [note]
 allowed-tools: [Read, "Bash(node:*)"]
-model: haiku
 ---
 
 # Log Progress
@@ -98,5 +97,3 @@ Remaining criteria: {{UNTICKED_COUNT}}
 ```
 
 If every criterion is now ticked, suggest `/flowstate:complete-task {{ID}}`.
-
-Done when: the confirmation line is printed.

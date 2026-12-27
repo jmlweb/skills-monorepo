@@ -3,8 +3,6 @@ name: new-plugin
 description: Scaffold a complete new plugin in this monorepo — directory structure, plugin.json, package.json (zero-dep, ESM), shared tsconfig, vitest, optional CLI skeleton, marketplace entry, first build, and validation. Use when the user says "new plugin", "scaffold a plugin", "add a plugin to the marketplace", or "create plugin <name>". Not for adding a skill to an existing plugin (use new-skill).
 argument-hint: [plugin-name] [description]
 allowed-tools: [Read, Write, Edit, Grep, Glob, Bash(pnpm:*), Bash(claude:*), Bash(ls:*), Bash(mkdir:*), Bash(node:*), Bash(git:*)]
-model: sonnet
-effort: medium
 ---
 
 # New Plugin

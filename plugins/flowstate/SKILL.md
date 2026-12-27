@@ -1,7 +1,7 @@
 ---
 name: flowstate
 description: Explains the flowstate backlog layout, ID formats and the full CLI command table, for backlog operations no dedicated skill covers. Use when the user asks "where is the backlog stored", "which flowstate command does this", "rebuild the backlog index", or "what does a PLN or RPT ID mean", or when a project with a .backlog/ directory needs a raw CLI call. Not for adding, starting or finishing a task (use add-task, start-task, complete-task) or a status summary (use overview).
-version: 2.20.0
+version: 2.20.1
 ---
 
 # Flowstate - Backlog Management System
@@ -59,10 +59,10 @@ Never store `node <path>` in a shell variable and run `$F ...`: zsh does not wor
 | `flowstate index-rebuild [--type <tasks\|learnings\|all>]` | Rebuild indexes (GitHub mode: learnings only, tasks reported as not applicable) |
 | `flowstate idea-create --title <t> --complexity <c> --body -` | Create idea |
 | `flowstate idea-list [--status <pending\|complete\|all>]` | List ideas (pending by default) |
-| `flowstate idea-move <id> --status <approved\|discarded> [--task-id <TSK-XXX>]` | Move idea |
+| `flowstate idea-move <id> --status <approved --task-id <TSK-XXX>\|discarded>` | Move idea; `--task-id` is required with `approved`, rejected with `discarded` |
 | `flowstate report-create --title <t> --type <t> --severity <s> --body -` | Create report |
 | `flowstate report-list [--status <pending\|complete\|all>]` | List reports (pending by default) |
-| `flowstate report-move <id> --status <triaged\|discarded> [--task-id <TSK-XXX>]` | Move report |
+| `flowstate report-move <id> --status <triaged --task-id <TSK-XXX>\|discarded>` | Move report; `--task-id` is required with `triaged`, rejected with `discarded` |
 | `flowstate learning-create --title <t> --tags <csv> --body - [--task <TSK-XXX>] [--force true]` | Create learning; exits 1 naming the duplicate when the title repeats an active one, unless forced |
 | `flowstate learning-search [--tags <csv>] [--query <text>] [--limit <n>] [--scope local\|all]` | Search active learnings by tags/keywords; `all` (default) includes registered sibling backlogs |
 | `flowstate learning-list [--all true] [--scope local\|all] [--json true]` | List learnings (active only by default; `all` includes sibling backlogs) |
@@ -79,7 +79,6 @@ Never store `node <path>` in a shell variable and run `$F ...`: zsh does not wor
 | Command | Description |
 |---------|-------------|
 | `/flowstate:setup` | User-only: initialize the backlog in the current project, as files or GitHub Issues (uses CLI) |
-| `/flowstate:guide` | User-only: map the commands into flows and name the next one to run |
 | `/flowstate:kickstart` | User-only: turn a project description into an evaluation, ADRs, starter docs, a reviewed draft and first tasks |
 | `/flowstate:overview` | Show backlog overview and health |
 | `/flowstate:add-task` | Add a new task to the backlog |
@@ -137,7 +136,6 @@ Capture discoveries the moment they surface, in auto-draft mode (no questions). 
 - You confirmed a pattern that future work in this area should reuse
 - You discovered a gotcha, footgun, or counterintuitive default
 - Docs or source contradict what the codebase or training data implies
-- The user states a preference or rule that should outlive this conversation (route those toward `/flowstate:add-learning` even if the model would also save it as memory)
 
 When a trigger fires, call the Skill tool with `flowstate:add-learning` immediately in auto-draft mode (it derives every field from context and links the active task; the CLI refuses a duplicate). Show the captured `LRN-XXX` inline so the user can edit or delete it. Capture without asking permission: a stale learning is cheap to delete; a missed insight is gone.
 

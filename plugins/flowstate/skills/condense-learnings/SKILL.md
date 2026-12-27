@@ -120,8 +120,6 @@ Total bytes saved: {{TOTAL}}
 
 If nothing changed: `All {{N}} learnings are already curated and compressed.`
 
-Done when: the summary block or the nothing-changed line is printed.
-
 ## Notes
 
 - Both passes are idempotent. Curation can run repeatedly without re-archiving the same entries; `compressed: true` blocks re-compress.

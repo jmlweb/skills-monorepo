@@ -99,5 +99,3 @@ Done when: the CLI exits 0, or Step 3 found no drift and this step was skipped.
 /flowstate:review-idea     — Review pending ideas
 /flowstate:triage-report   — Triage pending reports
 ```
-
-Done when: the quick-actions block is printed.

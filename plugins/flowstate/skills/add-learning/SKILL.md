@@ -3,7 +3,6 @@ name: add-learning
 description: Captures a non-obvious insight as a searchable learning linked to the active task. Use when the user says "learned something", "TIL", "note this", "remember this for next time", or when a non-obvious discovery is made while working. Not for logging session progress (use log-progress) or filing bugs (use report).
 argument-hint: [learning description]
 allowed-tools: [Read, "Bash(node:*)", Glob]
-model: haiku
 ---
 
 # Add Learning
@@ -94,5 +93,3 @@ Added LRN-{{ID}}: {{TITLE}}
 
 Edit the file directly to refine. Add screenshots/attachments to the directory.
 ```
-
-Done when: the confirmation block is printed.

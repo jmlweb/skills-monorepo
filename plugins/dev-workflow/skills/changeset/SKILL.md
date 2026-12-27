@@ -3,8 +3,6 @@ name: changeset
 argument-hint: [commit message]
 description: Records a package version bump as a Changesets entry and commits it, for Changesets-managed monorepos. Use when the user says "changeset", "add changeset", "record a version bump", or "this should ship in the next release". Not for single-package repos or repos without a `.changeset/` directory (use commit).
 allowed-tools: Read, Write, Grep, Bash(git:*), Bash(test:*)
-model: sonnet
-effort: medium
 ---
 
 # Changeset
@@ -92,5 +90,3 @@ Done when: `git log -1` shows the new commit and the changeset file is no longer
 Changeset <path>: <package> <bump>
 Committed <hash>: <message>
 ```
-
-Done when: the block is printed.

@@ -95,9 +95,9 @@ Fetches the PR diff and launches specialized agents in parallel to produce a str
 ```
 
 **What it does:**
-- 🧑‍💻 Always runs a **code-reviewer** for quality and conventions
-- 🔒 Conditionally adds a **security-reviewer** (auth, payments, env vars, DB queries)
-- 🧪 Conditionally adds a **qa-engineer** (critical user flows, new API endpoints)
+- 🧑‍💻 Always runs a **code** reviewer subagent for quality and conventions
+- 🔒 Adds a **security** reviewer when the diff touches auth, payments, env vars or DB queries
+- 🧪 Adds a **tests** reviewer for critical user flows and new API endpoints, and an **architecture** reviewer for structural changes
 - 📏 **Standards axis**: repo rules plus a code-smell baseline (Fowler smells, judgement calls, repo standards win)
 - 🎯 **Spec axis**: a general-purpose agent checks the diff against the originating task's acceptance criteria (missing or partial, scope creep, wrongly implemented), quoting each criterion
 - 🔗 Spec is found via a task/report ID (`TSK-`/`RPT-`) in branch, title, body or commits, then a local `.backlog/` task file, then the PR body or linked issue; with none, the Spec axis is skipped ("no spec available"). Works without flowstate
@@ -147,7 +147,7 @@ Turns the current branch into a pull request. The description is written from yo
 **What it does:**
 - 🛫 Preflight: `gh` authenticated, not on the base branch, commits ahead, no PR already open (then it points you to `/pr-ready`)
 - 🔐 Scans every commit in `<base>...HEAD` for secrets and sensitive files; stops on findings
-- 🔎 Reviews the diff with `code-reviewer` (plus `security-reviewer` for auth, env, payments or DB changes) and recommends fixing Critical or Must Fix findings first
+- 🔎 Reviews the diff with a code reviewer subagent (plus a security reviewer for auth, env, payments or DB changes) and recommends fixing Critical or Must Fix findings first
 - 🧩 Resolves the template (see below) and suggests a Conventional Commits scope for the title
 - 🗺️ Adds one Mermaid diagram of the change when it is structurally complex (several interacting parts, a new flow or a new cross-package dependency); small PRs get none
 - 👀 Shows the findings, title and body and waits for you to fix first, approve, edit or cancel

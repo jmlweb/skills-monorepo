@@ -176,6 +176,27 @@ export const validateReportDecision = (v: string): ReportDecision => {
   return v as ReportDecision;
 };
 
+// Moved ideas and reports cannot be moved again, so a missing or stray link could never be repaired.
+export const validateDecisionTaskId = (
+  status: IdeaDecision | ReportDecision,
+  taskId: string | undefined,
+): string | undefined => {
+  if (status === "discarded") {
+    if (taskId !== undefined) {
+      throw new InvalidArgumentError(
+        "--status discarded does not accept --task-id. Remove --task-id to discard without a task.",
+      );
+    }
+    return undefined;
+  }
+  if (taskId === undefined) {
+    throw new InvalidArgumentError(
+      `--status ${status} requires --task-id <TSK-XXX>. Create the task with "flowstate task-create", then pass its ID.`,
+    );
+  }
+  return validateTaskId(taskId);
+};
+
 export interface ParsedDocument<T = Record<string, unknown>> {
   readonly frontmatter: T;
   readonly body: string;

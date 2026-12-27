@@ -4,8 +4,6 @@ description: Takes a project description to an evaluated, documented and tasked 
 disable-model-invocation: true
 argument-hint: [project description]
 allowed-tools: [Read, Write, Edit, Glob, Grep, WebSearch, Agent, "Bash(node:*)", "Bash(ln:*)"]
-model: sonnet
-effort: high
 ---
 
 # Kickstart

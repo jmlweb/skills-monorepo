@@ -50,11 +50,11 @@ flowchart LR
 | ✨ **atlassian-polish** | `atlassian-setup` → `polish-atlassian` (preview → approve → write) |
 
 <details open>
-<summary><strong>🌊 flowstate</strong> — 22 skills</summary>
+<summary><strong>🌊 flowstate</strong> — 21 skills</summary>
 
 | Area | Skills |
 |------|--------|
-| Setup & navigation | `setup` · `kickstart` · `guide` · `overview` |
+| Setup & navigation | `setup` · `kickstart` · `overview` |
 | Tasks | `add-task` · `next-task` · `start-task` · `log-progress` · `complete-task` · `block-task` · `check-task` · `groom-tasks` · `parallel` · `condense-tasks` |
 | Ideas | `idea` · `review-idea` |
 | Reports | `report` · `triage-report` |
@@ -128,7 +128,7 @@ Then open Claude Code in any repo and try:
 
 | Plugin | First command |
 |--------|---------------|
-| 🌊 flowstate | `/flowstate:setup`, then `/flowstate:guide` for a map of every command |
+| 🌊 flowstate | `/flowstate:setup`, then `/flowstate:add-task` or just say what you need |
 | 🛠️ dev-workflow | `/dev-workflow:commit` (or just `/commit`) |
 | 🧼 code-hygiene | `/code-hygiene:deslop` (or just `/deslop`) |
 | ✨ atlassian-polish | `/atlassian-polish:atlassian-setup`, then `/atlassian-polish:polish-atlassian PROJ-123` |
@@ -169,7 +169,7 @@ pnpm sandbox:readme-media # Live /readme-media run on a copy of flowstate, then 
 ```text
 .claude-plugin/           # Root marketplace definition
 plugins/
-├── flowstate/            # Backlog management (22 skills + CLI + hooks + agent)
+├── flowstate/            # Backlog management (21 skills + CLI + hooks + agent)
 ├── dev-workflow/         # Commits, PRs, CI, changesets (7 skills + CLI + hooks + agent)
 ├── code-hygiene/         # Deslop, tests, hardening, UI checks, docs, README media (6 skills + CLI + agent)
 └── atlassian-polish/     # Jira/Confluence rewriting (2 skills + agent + CLI)

@@ -4,8 +4,6 @@ description: Triages a pending report into a task, a discard or a request for mo
 disable-model-invocation: true
 argument-hint: [report ID]
 allowed-tools: [Read, Edit, "Bash(node:*)", Glob, Grep]
-model: sonnet
-effort: medium
 ---
 
 # Triage Report
@@ -44,8 +42,6 @@ Type: {{TYPE}} | Severity: {{SEVERITY}} | Created: {{DATE}}
 ### Key Details
 ...
 ```
-
-Done when: the summary block is printed.
 
 ### 3. Investigate
 

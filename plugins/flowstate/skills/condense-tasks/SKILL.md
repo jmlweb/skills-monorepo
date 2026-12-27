@@ -103,8 +103,6 @@ Total bytes saved: {{TOTAL}}
 
 If nothing was touched: `All {{N}} completed tasks are already lean or compressed.`
 
-Done when: the summary block or the nothing-touched line is printed.
-
 ## Notes
 
 - Only operates on tasks in `tasks/complete/`. Pending / active / blocked tasks are not touched.

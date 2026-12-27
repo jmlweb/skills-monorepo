@@ -36,6 +36,81 @@ describe("markdownToAdf", () => {
     ]);
   });
 
+  it.each([
+    ["two trailing spaces", "first  \nsecond"],
+    ["more than two trailing spaces", "first    \nsecond"],
+    ["a trailing backslash", "first\\\nsecond"],
+    ["two trailing spaces and CRLF", "first  \r\nsecond"],
+  ])("turns %s into a hardBreak inside the paragraph", (_, md) => {
+    expect(convert(md)).toEqual([
+      { type: "paragraph", content: [t("first"), br, t("second")] },
+    ]);
+  });
+
+  it.each([
+    ["one trailing space", "first \nsecond", "first second"],
+    ["an escaped backslash", "first\\\\\nsecond", "first\\ second"],
+    ["trailing spaces on the last line", "first  ", "first"],
+    ["a backslash on the last line", "first\\", "first\\"],
+  ])("does not break on %s", (_, md, text) => {
+    expect(convert(md)).toEqual([{ type: "paragraph", content: [t(text)] }]);
+  });
+
+  it("keeps a backslash followed by two spaces, which only the spaces turn into a break", () => {
+    expect(convert("first\\  \nsecond")).toEqual([
+      { type: "paragraph", content: [t("first\\"), br, t("second")] },
+    ]);
+  });
+
+  it("breaks lines inside list items, checklist items and blockquotes", () => {
+    const [list, tasks, quote] = convert(
+      "- a  \n  b\n\n- [ ] c\\\n  d\n\n> e  \n> f",
+    );
+    expect(list?.content?.[0]?.content?.[0]?.content).toEqual([t("a"), br, t("b")]);
+    expect(tasks?.content?.[0]?.content).toEqual([t("c"), br, t("d")]);
+    expect(quote?.content?.[0]?.content).toEqual([t("e"), br, t("f")]);
+  });
+
+  it("keeps marks on both sides of a break", () => {
+    const strong = { marks: [{ type: "strong" }] };
+    const [p] = convert("**a  \nb**\\\nc");
+    expect(p?.content).toEqual([
+      { ...t("a"), ...strong },
+      br,
+      { ...t("b"), ...strong },
+      br,
+      t("c"),
+    ]);
+  });
+
+  it("leaves the breaking backslash out of a bare URL", () => {
+    const [p] = convert("https://x.test/1\\\nnext");
+    expect(p?.content).toEqual([
+      {
+        ...t("https://x.test/1"),
+        marks: [{ type: "link", attrs: { href: "https://x.test/1" } }],
+      },
+      br,
+      t("next"),
+    ]);
+  });
+
+  it.each([
+    ["spaces", "`a  \nb`", "a b"],
+    ["a backslash", "`a\\\nb`", "a\\ b"],
+  ])("does not break inside a code span after %s", (_, md, code) => {
+    expect(convert(md)).toEqual([
+      { type: "paragraph", content: [{ ...t(code), marks: [{ type: "code" }] }] },
+    ]);
+  });
+
+  it("keeps a mention name on one line", () => {
+    const [p] = convert("[@Ana  \nLópez](mention:42)");
+    expect(p?.content).toEqual([
+      { type: "mention", attrs: { id: "42", text: "@Ana López" } },
+    ]);
+  });
+
   it("applies code, strong, em, strike and link marks", () => {
     const [p] = convert(
       "a `x` **b** *c* ~~d~~ [e](https://x.test/1) https://y.test/2.",
@@ -417,6 +492,8 @@ describe("markdownToAdf", () => {
     expect(() => convert("````\nx\n```")).toThrow(/^line 1: unclosed code fence/);
   });
 });
+
+const br = { type: "hardBreak" };
 
 function t(value: string) {
   return { type: "text", text: value };

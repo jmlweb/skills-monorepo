@@ -1,6 +1,6 @@
 # Review Checklists
 
-Reference checklists that specialized agents should apply during review.
+One section per review lens; the dispatching skill pastes the section into the reviewer's prompt.
 
 ## Finding format
 Return one line per finding, nothing else per finding:

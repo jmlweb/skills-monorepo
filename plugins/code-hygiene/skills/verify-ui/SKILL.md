@@ -3,8 +3,6 @@ name: verify-ui
 argument-hint: [surfaces, paths or globs]
 description: Checks a UI change in a real Chrome against the project's verify-ui contract and reports a delta table of FAIL, PENDING, KNOWN and PASS rows. Use when the user says "verify the UI", "check the UI in the browser", "audit the UI change", "does the page still match the contract", or after editing components, styles or pages in a project that has docs/verify-ui.md. Not for launching the project or a screenshot by itself (use run) or reviewing a pull request (use review-pr).
 allowed-tools: Read, Grep, Glob, ToolSearch, Agent, Bash
-model: sonnet
-effort: medium
 ---
 
 # Verify UI

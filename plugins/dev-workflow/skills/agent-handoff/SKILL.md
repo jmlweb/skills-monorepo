@@ -4,8 +4,6 @@ argument-hint: [out|in]
 description: Writes per-repo handoff prompts for parallel agents and reconciles their reports.
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob
-model: sonnet
-effort: medium
 ---
 
 # Agent Handoff
@@ -130,8 +128,6 @@ Decisions needed: <list or none>
 
 Verify yourself: <short list>
 ```
-
-Done when: the block is printed.
 
 ### 5. Next handoffs
 
