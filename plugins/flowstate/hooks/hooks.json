@@ -29,6 +29,7 @@
         "hooks": [
           {
             "type": "command",
+            "if": "Bash(git commit *)",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/pre-commit-reminder.sh\"",
             "timeout": 15
           }
