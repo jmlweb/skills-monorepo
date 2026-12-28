@@ -6,9 +6,8 @@ mistakes to avoid, the per-deliverable checklist, and the release mechanics.
 
 ## Named mistakes made in this repo — and the rule that prevents each
 
-1. **Edits `dist/` directly** (it's right there in the diff). → `dist/` is generated; edit
-   `src/`, let the pre-commit hook rebuild. If you must rebuild manually: `pnpm build`, then
-   stage `dist/`.
+1. **Edits `dist/` directly** (it's right there in the diff). → Edit `src/`; the pre-commit
+   hook rebuilds. The read-only zones block the edit tools; Bash writes are on you.
 2. **Bumps a version by editing one file.** → Versions live in 3–4 places. Only ever bump via
    `pnpm bump <patch|minor|major|x.y.z>` inside the plugin dir (wraps `scripts/bump-plugin.sh`,
    updates all files). Never sed a version string.
@@ -25,22 +24,22 @@ mistakes to avoid, the per-deliverable checklist, and the release mechanics.
    personas or plugin agents (`<plugin>:<agent>`) — never skills.
 7. **Runs the flowstate integration test against a stale build** and chases a phantom bug. →
    `pnpm build` first, always.
-8. **Hand-edits `.backlog/**/index.md` or entity frontmatter.** → CLI-owned. Use the flowstate
+8. **Hand-edits entity frontmatter in `.backlog/`.** → CLI-owned, like the index tables that the
+   read-only zones block. Use the flowstate
    CLI (`task-update`, `index-rebuild`, `task-move`…). `task-move` for status changes, not
    `task-update` (bit us in TSK-009).
 9. **Hand-edits the `version` field in `marketplace.json`.** → Only `pnpm version:sync`
    (or the bump script that calls it) writes versions there.
 10. **Pushes a tag as routine housekeeping, or thinks an untagged bump is unreleased.** → A
     `plugins/*/v*` tag push *publishes a GitHub Release*; create or push tags only when the
-    user asked for a release. A bumped version pushed to `main` already reaches users
+    user asked for a release; the Bash guard asks before the push. A bumped version pushed to `main` already reaches users
     (Claude Code installs default-branch HEAD when the version changes), so "it ships once
     you tag" is wrong. Before pushing a range that holds a version bump, say it ships (LRN-039).
 11. **Writes a model-invoked skill description without trigger phrases** ("Manages tasks."). → Description
     is the invocation router; include quoted user phrases or the skill is dead weight.
 12. **Silently swallows fs errors** (`catch { return [] }`). → LRN-001. Distinguish
     empty-result from lookup-failure.
-13. **Uses npm or yarn.** → pnpm only; CI runs `--frozen-lockfile`, a foreign lockfile
-    breaks it.
+13. **Uses npm or yarn.** → pnpm only. The Bash guard denies installs inside this repo.
 14. **Adds vitest to `scripts/` tests or node:test to plugin tests.** → Framework per area is
     fixed (see Conventions in `AGENTS.md`).
 15. **Treats leftover files in `dist/` as source of truth** (stale pre-rename artifacts like
