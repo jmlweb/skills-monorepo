@@ -81,7 +81,7 @@ Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI â€
 
 1. **`dist/` is committed and must match `src/`** (CLI plugins only). The pre-commit hook rebuilds and stages
    `dist/` when `src/` is staged, and rejects the commit if that `src/` also has unstaged or
-   untracked files. CI fails when `git status` shows any change or new file under `plugins/*/dist`.
+   untracked files, or if it is made with `git commit <path>`. CI fails when `git status` shows any change or new file under `plugins/*/dist`.
    Never edit `dist/` by hand; never gitignore it.
 2. **Version sync.** `package.json`, `.claude-plugin/plugin.json`, and the plugin's entry in
    root `marketplace.json` must carry the same version â€” plus root `SKILL.md` frontmatter for
