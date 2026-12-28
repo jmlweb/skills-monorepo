@@ -380,6 +380,54 @@ describe("markdownToAdf", () => {
     ]);
   });
 
+  it.each([
+    ["heading", "> ## Title", "heading"],
+    ["rule", "> ---", "rule"],
+    ["table", "> | a | b |\n> |---|---|\n> | 1 | 2 |", "table"],
+    ["checklist", "> - [ ] todo", "checklist"],
+    ["nested blockquote", "> > inner", "nested blockquote"],
+  ])("refuses a %s inside a blockquote, naming its line", (_, quoted, name) => {
+    expect(() => convert(`intro\n\n> lead\n>\n${quoted}`)).toThrow(
+      new RegExp(`^line 5: ${name} is not allowed inside a blockquote in ADF`),
+    );
+  });
+
+  it.each([
+    ["a bullet", "> - item\n>   - [ ] todo", 2],
+    ["a numbered item", "> 1. item\n>    - [x] done", 2],
+    ["two list levels", "> - item\n>   - inner\n>     - [ ] todo", 3],
+  ])("refuses a checklist nested under %s inside a blockquote, naming its line", (_, quoted, line) => {
+    expect(() => convert(quoted)).toThrow(
+      new RegExp(`^line ${line}: checklist is not allowed inside a blockquote in ADF`),
+    );
+  });
+
+  it("keeps a checklist nested under a bullet outside a blockquote", () => {
+    const [, list] = convert("> note\n\n- item\n  - [ ] todo");
+    expect(list?.content?.[0]?.content?.map((node) => node.type)).toEqual([
+      "paragraph",
+      "taskList",
+    ]);
+  });
+
+  it("keeps paragraphs, lists and code blocks inside a blockquote", () => {
+    const [quote] = convert("> lead\n>\n> - a\n>\n> 1. b\n>\n> ```\n> # code\n> ```");
+    expect(quote?.type).toBe("blockquote");
+    expect(quote?.content?.map((node) => node.type)).toEqual([
+      "paragraph",
+      "bulletList",
+      "orderedList",
+      "codeBlock",
+    ]);
+  });
+
+  it("still converts a heading right after a blockquote", () => {
+    expect(convert("> note\n## Next").map((node) => node.type)).toEqual([
+      "blockquote",
+      "heading",
+    ]);
+  });
+
   it("throws on an unclosed code fence with the opening line number", () => {
     expect(() => convert("a\n\n```\nnever closed")).toThrow(/line 3/);
   });
