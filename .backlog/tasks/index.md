@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 20 |
+| Pending | 23 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 97 |
@@ -37,6 +37,9 @@
 | TSK-116 | Fix: scan-secrets preview prints other secrets on the same line in clear | P3 | dev-workflow, scan-secrets, security | 2026-12-25 |
 | TSK-117 | Fix: test-verify-rewrite leaves the rewritten test on disk when it is killed | P3 | code-hygiene, prune-tests | 2026-12-25 |
 | TSK-118 | Fix: read-only zones accept ./ and leading-slash globs that never match | P3 | dev-workflow, read-only-zones | 2026-12-25 |
+| TSK-119 | Fix: test-verify-rewrite timeout leaves the test process running | P3 | code-hygiene, prune-tests | 2026-12-28 |
+| TSK-120 | Fix: learning-move and learning-update act on the wrong learning for a malformed ID | P3 | flowstate, cli, validation | 2026-12-28 |
+| TSK-121 | Fix: a title that starts with [ and ends with ] is read back as a list | P4 | flowstate, frontmatter | 2026-12-28 |
 
 ## Recently Completed
 
