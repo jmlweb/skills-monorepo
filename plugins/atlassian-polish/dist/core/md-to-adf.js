@@ -11,6 +11,18 @@ const TABLE_SEP_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
 // An odd run of trailing backslashes: an even run is only escaped backslashes.
 const BACKSLASH_BREAK_RE = /(?<!\\)(?:\\\\)*\\$/;
 const SPACES_BREAK_RE = / {2,}$/;
+/** The ADF schema's blockquote children this converter can emit. */
+const BLOCKQUOTE_CHILDREN = new Set([
+    "paragraph",
+    "bulletList",
+    "orderedList",
+    "codeBlock",
+]);
+/** Markdown names for error messages, where the ADF node type would not be recognized. */
+const MARKDOWN_NAMES = {
+    taskList: "checklist",
+    blockquote: "nested blockquote",
+};
 export function markdownToAdf(markdown, options = {}) {
     const ctx = { newId: options.newId ?? randomUUID };
     const lines = markdown
@@ -127,7 +139,19 @@ function closesFence(text, open) {
         run[0] === open.marker[0] &&
         run.length >= open.marker.length);
 }
+function parseBlockquote(quoted, ctx) {
+    const blocks = parseLocatedBlocks(quoted, ctx);
+    const misplaced = blocks.find(({ node }) => !BLOCKQUOTE_CHILDREN.has(node.type));
+    if (misplaced) {
+        const { node, line } = misplaced;
+        throw new MarkdownConversionError(`${MARKDOWN_NAMES[node.type] ?? node.type} is not allowed inside a blockquote in ADF; move it out of the quote`, line);
+    }
+    return { type: "blockquote", content: blocks.map(({ node }) => node) };
+}
 function parseBlocks(lines, ctx) {
+    return parseLocatedBlocks(lines, ctx).map(({ node }) => node);
+}
+function parseLocatedBlocks(lines, ctx) {
     const out = [];
     let i = 0;
     while (i < lines.length) {
@@ -138,7 +162,7 @@ function parseBlocks(lines, ctx) {
         }
         if (FENCE_RE.test(line.text)) {
             const { node, next } = parseFence(lines, i);
-            out.push(node);
+            out.push({ node, line: line.no });
             i = next;
             continue;
         }
@@ -146,21 +170,24 @@ function parseBlocks(lines, ctx) {
         if (heading) {
             const text = heading[2].replace(/\s+#+\s*$/, "").trim();
             out.push({
-                type: "heading",
-                attrs: { level: heading[1].length },
-                content: parseInline(text, []),
+                node: {
+                    type: "heading",
+                    attrs: { level: heading[1].length },
+                    content: parseInline(text, []),
+                },
+                line: line.no,
             });
             i++;
             continue;
         }
         if (RULE_RE.test(line.text)) {
-            out.push({ type: "rule" });
+            out.push({ node: { type: "rule" }, line: line.no });
             i++;
             continue;
         }
         if (isTableStart(lines, i)) {
             const { node, next } = parseTable(lines, i);
-            out.push(node);
+            out.push({ node, line: line.no });
             i = next;
             continue;
         }
@@ -176,12 +203,12 @@ function parseBlocks(lines, ctx) {
                 });
                 i++;
             }
-            out.push({ type: "blockquote", content: parseBlocks(quoted, ctx) });
+            out.push({ node: parseBlockquote(quoted, ctx), line: line.no });
             continue;
         }
         if (ITEM_RE.test(line.text)) {
             const { node, next } = parseList(lines, i, indentOf(line.text), ctx);
-            out.push(node);
+            out.push({ node, line: line.no });
             i = next;
             continue;
         }
@@ -192,7 +219,10 @@ function parseBlocks(lines, ctx) {
             para.push(lines[i].text);
             i++;
         }
-        out.push({ type: "paragraph", content: parseInline(joinLines(para), []) });
+        out.push({
+            node: { type: "paragraph", content: parseInline(joinLines(para), []) },
+            line: line.no,
+        });
     }
     return out;
 }

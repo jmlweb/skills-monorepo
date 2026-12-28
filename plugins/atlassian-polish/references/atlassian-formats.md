@@ -67,7 +67,11 @@ ADF does not auto-link bare issue keys: always pass `--jira-base <site URL> --pr
 <PREFIX,…>` so keys of those projects become `inlineCard` smart links (code spans and
 existing links are left alone). Exit 2 with a
 `line N:` message on input it can't convert (unclosed fence, content nested under a checklist
-item, a table row with more cells than the header); fix the Markdown, don't drop the content.
+item, a table row with more cells than the header, a block ADF forbids in a blockquote); fix the
+Markdown, don't drop the content.
+A blockquote holds only paragraphs, bullet/numbered lists and fenced code: a quoted heading,
+rule, table, checklist or nested quote is an exit-2 error, so move it out of the quote (or turn
+a quoted heading into a bold line).
 Node shape it emits, for reference:
 
 ```json
