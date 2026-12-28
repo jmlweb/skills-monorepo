@@ -7,7 +7,7 @@ allowed-tools: [Read, Write, Edit, Grep, Glob, Bash(pnpm:*), Bash(claude:*), Bas
 
 # New Plugin
 
-Create `plugins/<name>/` wired into the marketplace, turbo, pnpm workspace, and CI gates so
+Create `plugins/<name>/` wired into the marketplace, pnpm workspace, and CI gates so
 the first commit passes every check.
 
 ## Arguments
@@ -34,7 +34,7 @@ plugins/<name>/
 └── skills/            # empty until /new-skill adds one
 ```
 
-With CLI, add: `tsconfig.json`, `vitest.config.ts`, `src/bin/<name>.ts`,
+With CLI, add: `tsconfig.json`, `vitest.config.ts` (copy a sibling plugin's), `src/bin/<name>.ts`,
 `src/commands/`, `src/core/errors.ts`.
 
 Done when: every listed path exists.

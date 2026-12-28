@@ -2,6 +2,7 @@
 // A harness supplies the fixture and its skill-specific invariants; this file
 // owns the throwaway git repo, the generic "skill left the tree clean" checks
 // and the build → sandbox → `claude --plugin-dir` → check flow.
+import "./strip-git-env.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

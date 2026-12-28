@@ -6,7 +6,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![pnpm](https://img.shields.io/badge/managed%20with-pnpm-blue?logo=pnpm)](https://pnpm.io)
-[![Turbo](https://img.shields.io/badge/built%20with-Turborepo-EF4444?logo=turborepo)](https://turbo.build)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript)](https://www.typescriptlang.org)
 [![ESM only](https://img.shields.io/badge/ESM-only-yellow)](https://nodejs.org/api/esm.html)
 
@@ -155,7 +154,7 @@ pnpm install
 ### Commands
 
 ```bash
-pnpm build          # Build all plugins via Turborepo
+pnpm build          # Build all plugins
 pnpm test           # Run all test suites
 pnpm typecheck      # Type-check all plugins (no emit)
 pnpm lint:skills    # Lint every SKILL.md against the house rules

@@ -59,7 +59,11 @@ jobs:
 
       - name: Check dist is up-to-date
         run: |
-          if ! git diff --exit-code -- '*/dist/**'; then
+          # status, not diff: git diff never reports a new dist file nobody committed.
+          DRIFT=$(git status --porcelain --untracked-files=all -- 'plugins/*/dist/**')
+          if [ -n "$DRIFT" ]; then
+            echo "$DRIFT"
+            git diff -- 'plugins/*/dist/**'
             echo ""
             echo "ERROR: dist/ is out of date."
             echo "Run 'pnpm build' locally and commit the result."

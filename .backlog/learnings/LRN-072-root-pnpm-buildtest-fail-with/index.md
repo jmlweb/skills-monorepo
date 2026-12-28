@@ -1,7 +1,7 @@
 ---
 id: LRN-072
 title: The turbo Exec format error comes from the pnpm wrapper; ./node_modules/.bin/turbo works, and the pre-commit hook breaks too
-status: active
+status: archived
 tags: [tooling, turbo, build, pre-commit]
 task: TSK-089
 created: 2026-11-25
