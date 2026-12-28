@@ -24,6 +24,8 @@ beforeEach(() => {
     mkdirSync(join(sandbox, dir), { recursive: true });
   }
   cpSync(join(scriptsDir, "pre-commit.mjs"), join(sandbox, "scripts/pre-commit.mjs"));
+  // pnpm may create node_modules here; without a global gitignore it would show as untracked.
+  write(".gitignore", "node_modules/\n");
   write("package.json", JSON.stringify({ name: "root", private: true }));
   write("pnpm-workspace.yaml", 'packages:\n  - "plugins/*"\n');
   // Copying stands in for tsc: the hook only cares that build turns src/ into dist/.
