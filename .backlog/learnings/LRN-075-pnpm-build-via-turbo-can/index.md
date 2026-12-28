@@ -1,7 +1,7 @@
 ---
 id: LRN-075
 title: pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc
-status: active
+status: archived
 tags: [tooling, build, turbo]
 task: TSK-097
 created: 2026-12-10

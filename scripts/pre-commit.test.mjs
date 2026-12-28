@@ -1,3 +1,4 @@
+import "./strip-git-env.mjs";
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -76,4 +77,24 @@ test("ignores unstaged sources when no src change is staged", () => {
 test("fails when git cannot list staged files", () => {
   rmSync(join(sandbox, ".git"), { recursive: true });
   assert.notEqual(runHook().status, 0);
+});
+
+test("a real `git commit <path>` on a source is rejected, and a plain commit works", () => {
+  mkdirSync(join(sandbox, ".git/hooks"), { recursive: true });
+  writeFileSync(join(sandbox, ".git/hooks/pre-commit"), "#!/bin/sh\nnode scripts/pre-commit.mjs\n", { mode: 0o755 });
+  const commit = (...args) =>
+    spawnSync(
+      "git",
+      ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "-m", "x", ...args],
+      { cwd: sandbox, encoding: "utf-8" },
+    );
+  write(SRC, "two\n");
+  const partial = commit(SRC);
+  assert.equal(partial.status, 1);
+  assert.match(partial.stderr, /without paths/);
+
+  const all = commit("-a");
+  assert.equal(all.status, 0, all.stdout + all.stderr);
+  assert.equal(git("show", `HEAD:${DIST}`), "two\n");
+  assert.equal(git("status", "--porcelain"), "");
 });

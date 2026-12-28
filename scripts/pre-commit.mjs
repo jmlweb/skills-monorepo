@@ -6,7 +6,7 @@
 
 import { execFileSync, execSync } from "node:child_process";
 import { readdirSync, existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -33,7 +33,6 @@ function getUnstagedSources(pluginDir) {
 }
 
 function buildPlugin(packageName) {
-  // Through a shell: a pnpm wrapper without a shebang cannot be exec'd directly (LRN-072).
   execSync(`pnpm --filter "${packageName}" run build`, {
     cwd: root,
     stdio: "inherit",
@@ -77,11 +76,20 @@ if (pluginsToBuild.length === 0) {
   process.exit(0);
 }
 
+// `git commit <path>` commits from a temporary index. dist/ staged there never reaches the
+// real index, which keeps the old build and would revert dist/ in the next commit.
+if (basename(process.env.GIT_INDEX_FILE ?? "").startsWith("next-index-")) {
+  console.error("[pre-commit] ERROR: plugin sources cannot be committed with `git commit <path>`.");
+  console.error("Stage them with git add, then run git commit without paths.");
+  process.exit(1);
+}
+
 const unstagedSources = pluginsToBuild.flatMap((p) => getUnstagedSources(p.dir));
 if (unstagedSources.length > 0) {
   console.error("[pre-commit] ERROR: dist/ is built from the working tree, and these sources are not fully staged:");
   for (const file of unstagedSources) console.error(`  ${file}`);
-  console.error("Stage them, or set them aside with: git stash push --keep-index --include-untracked");
+  console.error("Stage them, or stash them with: git stash push --keep-index --include-untracked");
+  console.error("(git stash pop can conflict if a file has both staged and unstaged edits.)");
   process.exit(1);
 }
 

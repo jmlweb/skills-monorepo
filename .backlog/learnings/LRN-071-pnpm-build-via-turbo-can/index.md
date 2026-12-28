@@ -1,7 +1,7 @@
 ---
 id: LRN-071
 title: pnpm build via turbo can fail with Exec format error; run per-package scripts with pnpm -r
-status: active
+status: archived
 tags: [tooling, turbo, build]
 task: TSK-086
 created: 2026-11-22

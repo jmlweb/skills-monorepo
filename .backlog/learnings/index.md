@@ -45,7 +45,7 @@
 | LRN-039 | A bumped version pushed to main ships to users; the tag only cuts the GitHub Release | release, marketplace, claude-code, versioning | active | 2026-10-18 |
 | LRN-040 | A blocked task can sit in tasks/pending, so status does not say where a task lives | flowstate, store, tasks | active | 2026-10-22 |
 | LRN-041 | task-block leaves tasks/index.md stale, which fails pnpm backlog:check in CI | flowstate, backlog, ci | active | 2026-10-22 |
-| LRN-042 | Stray package.json or lockfile in a parent dir breaks the suite; turbo drops TMPDIR | testing, tooling, turbo, vitest | active | 2026-10-20 |
+| LRN-042 | Stray package.json or lockfile in a parent dir breaks the suite | testing, tooling, vitest | active | 2026-10-20 |
 | LRN-043 | readme-media acceptance run needs a human session plus vhs, ttyd, ffmpeg and claude | sandbox, skills, readme-media, testing | active | 2026-10-20 |
 | LRN-044 | Lint double-quoted skill placeholders per section, skipping fences and heredocs | lint-skills, skills, shell | active | 2026-10-24 |
 | LRN-045 | parallel SKILL.md body sits at the 150-line lint ceiling | skills, lint, flowstate | active | 2026-10-26 |
@@ -74,11 +74,11 @@
 | LRN-068 | serializeFrontmatter is the single choke point for injected frontmatter keys | flowstate, frontmatter, validation | active | 2026-11-13 |
 | LRN-069 | md-to-adf inline code only pairs single backticks, so backtick fence info strings must reject backticks | atlassian-polish, md-to-adf | active | 2026-11-16 |
 | LRN-070 | flowstate CLI flags live in two tables: COMMAND_HELP and COMMAND_FLAGS | cli, args, flowstate | active | 2026-11-19 |
-| LRN-071 | pnpm build via turbo can fail with Exec format error; run per-package scripts with pnpm -r | tooling, turbo, build | active | 2026-11-22 |
-| LRN-072 | The turbo Exec format error comes from the pnpm wrapper; ./node_modules/.bin/turbo works, and the pre-commit hook breaks too | tooling, turbo, build, pre-commit | active | 2026-11-25 |
+| LRN-071 | pnpm build via turbo can fail with Exec format error; run per-package scripts with pnpm -r | tooling, turbo, build | archived | 2026-11-22 |
+| LRN-072 | The turbo Exec format error comes from the pnpm wrapper; ./node_modules/.bin/turbo works, and the pre-commit hook breaks too | tooling, turbo, build, pre-commit | archived | 2026-11-25 |
 | LRN-073 | Range rename tests need the source file on the base, or git reports A and the test passes vacuously | dev-workflow, git, scan-secrets, testing | active | 2026-11-28 |
 | LRN-074 | Task state commands must share BLOCKABLE_BUCKETS, not BUCKETS.task | flowstate, cli, backlog | active | 2026-12-04 |
-| LRN-075 | pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc | tooling, build, turbo | active | 2026-12-10 |
+| LRN-075 | pnpm build via turbo can fail locally with Exec format error; build per plugin with tsc | tooling, build, turbo | archived | 2026-12-10 |
 | LRN-076 | git symbolic-ref reads the branch on an unborn HEAD | git, dev-workflow | active | 2026-12-13 |
 | LRN-077 | git reports symlink-to-file replacement as T, not M | dev-workflow, security, git | active | 2026-12-16 |
 | LRN-078 | Turbo fails with Exec format error when the pinned pnpm binary is an install placeholder | pnpm, turbo, tooling | archived | 2026-12-22 |

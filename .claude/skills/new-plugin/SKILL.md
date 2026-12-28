@@ -34,7 +34,7 @@ plugins/<name>/
 └── skills/            # empty until /new-skill adds one
 ```
 
-With CLI, add: `tsconfig.json`, `vitest.config.ts`, `src/bin/<name>.ts`,
+With CLI, add: `tsconfig.json`, `vitest.config.ts` (copy a sibling plugin's), `src/bin/<name>.ts`,
 `src/commands/`, `src/core/errors.ts`.
 
 Done when: every listed path exists.
