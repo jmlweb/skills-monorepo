@@ -25,6 +25,17 @@ test("denies npm and yarn installs inside the repo", () => {
     "cd plugins/flowstate && npm install",
     "git status; rtk npm install",
     "pnpm build || npm install",
+    "npm --prefix plugins/flowstate install",
+    "npm -w foo install",
+    "timeout 60 npm install",
+    "nice -n 5 npm ci",
+    "{ npm install; }",
+    "if true; then npm install; fi",
+    "! npm i",
+    "(cd /tmp && ls); npm install",
+    "npm install>log",
+    "npm 2>&1 install",
+    "npm install 2>&1 | tail -3",
   ]);
 });
 
@@ -34,6 +45,12 @@ test("allows npm uses that write no lockfile here", () => {
     "npm view turbo",
     "npm install -g vhs",
     "yarn --version",
+    "yarn test",
+    "yarn config get registry",
+    "npm test",
+    "npm ci --dry-run",
+    `pushd ${tmpdir()} && npm install`,
+    "echo x > npm install",
     "pnpm install",
     "npx --yes oxlint",
     `cd ${tmpdir()} && npm install`,
@@ -49,6 +66,8 @@ test("ignores the words inside quotes, comments and heredocs", () => {
     "echo hi # npm install",
     "cat > notes.md <<'EOF'\nnpm install\ngit push --tags\nEOF",
     'git commit -m "a; git push --tags"',
+    "cat <<'END-OF'\nnpm install\nEND-OF",
+    "cat <<\\EOF\nnpm install\nEOF",
   ]);
 });
 
@@ -67,11 +86,13 @@ test("asks before a release tag push", () => {
     "git -C . push origin plugins/x/v1.0.0",
     "rtk git push --tags",
     "/usr/bin/git push origin plugins/x/v1.0.0",
+    "if true; then git push --tags; fi",
+    "git push origin 'plugins/*/v*'",
   ]);
 });
 
 test("does not ask for branch pushes or local tags", () => {
-  expectAll(null, ["git push", "git push -u origin feat/plugins", "git tag plugins/x/v1.0.0", "git stash push -- plugins/x/vitest.config.ts"]);
+  expectAll(null, ["git push", "git push -u origin feat/plugins", "git tag plugins/x/v1.0.0", "git push origin feat/plugins/x/vitest", "git push --dry-run --tags", "git push origin :plugins/x/v1.0.0", "git stash push -- plugins/x/vitest.config.ts"]);
 });
 
 test("a denied install wins over a tag push in the same command", () => {

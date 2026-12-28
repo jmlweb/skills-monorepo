@@ -13,6 +13,12 @@
           },
           {
             "type": "command",
+            "if": "Bash(rtk npm *)",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/bash-guard-hook.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "if": "Bash(yarn *)",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/bash-guard-hook.mjs\"",
             "timeout": 10
