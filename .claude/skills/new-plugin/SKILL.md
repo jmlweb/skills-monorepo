@@ -7,7 +7,7 @@ allowed-tools: [Read, Write, Edit, Grep, Glob, Bash(pnpm:*), Bash(claude:*), Bas
 
 # New Plugin
 
-Create `plugins/<name>/` wired into the marketplace, turbo, pnpm workspace, and CI gates so
+Create `plugins/<name>/` wired into the marketplace, pnpm workspace, and CI gates so
 the first commit passes every check.
 
 ## Arguments

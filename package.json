@@ -6,11 +6,12 @@
   "type": "module",
   "scripts": {
     "postinstall": "simple-git-hooks",
-    "build": "turbo run build",
-    "test": "turbo run test test:scripts",
+    "build": "pnpm -r run build",
+    "test": "pnpm build && pnpm run \"/^test:(plugins|scripts)$/\"",
+    "test:plugins": "pnpm -r run test",
     "lint:skills": "node scripts/lint-skills.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "pnpm -r run typecheck",
     "version:sync": "node scripts/version-sync.js",
     "version:check": "node scripts/check-version-consistency.mjs",
     "backlog:check": "node scripts/check-backlog-integrity.mjs",
@@ -25,8 +26,7 @@
     "sandbox:github-backend": "node scripts/sandbox-github-backend.mjs"
   },
   "devDependencies": {
-    "simple-git-hooks": "^2.14.0",
-    "turbo": "^2.11.14"
+    "simple-git-hooks": "^2.14.0"
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/pre-commit.mjs"

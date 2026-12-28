@@ -54,7 +54,7 @@ GLOSSARY.md                       # ubiquitous language: entity names + words to
 
 ```bash
 pnpm install               # also installs the pre-commit hook (simple-git-hooks)
-pnpm build                 # turbo → tsc per plugin
+pnpm build                 # pnpm -r → tsc per plugin
 pnpm test                  # vitest per plugin + node --test scripts/*.test.mjs
 pnpm typecheck             # tsc --noEmit per plugin
 pnpm version:sync          # plugin.json versions → marketplace.json
@@ -80,7 +80,8 @@ Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI �
 ## Invariants — never break these
 
 1. **`dist/` is committed and must match `src/`** (CLI plugins only). The pre-commit hook rebuilds and stages
-   `dist/` when `src/` is staged. CI fails on `git diff --exit-code -- '*/dist/**'`.
+   `dist/` when `src/` is staged, and rejects the commit if that `src/` also has unstaged or
+   untracked files. CI fails when `git status` shows any change or new file under `plugins/*/dist`.
    Never edit `dist/` by hand; never gitignore it.
 2. **Version sync.** `package.json`, `.claude-plugin/plugin.json`, and the plugin's entry in
    root `marketplace.json` must carry the same version — plus root `SKILL.md` frontmatter for
@@ -180,7 +181,7 @@ Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI �
 - Skills invoke them via `Agent` with `subagent_type: "<plugin>:<agent>"`. Keep agents
   side-effect-free (e.g. `tools: Read`); the skill owns writes and approvals.
 - Prompt-only plugins (none today): no `src/`, `dist/`, tsconfig or devDeps; `package.json`
-  keeps only the `bump` script. Turbo skips them. atlassian-polish left this class when it
+  keeps only the `bump` script. `pnpm -r` skips them. atlassian-polish left this class when it
   gained the `md-to-adf` CLI, so it follows the CLI rules (dist committed, zero deps).
 - New plugin's marketplace entry: add it once at `0.0.0` (`version-sync.js` only updates
   existing entries), then set the real version with `pnpm bump`.

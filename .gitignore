@@ -11,9 +11,6 @@ Thumbs.db
 # Node
 node_modules/
 
-# Turbo
-.turbo/
-
 # Claude Code local settings
 .claude/settings.local.json
 
