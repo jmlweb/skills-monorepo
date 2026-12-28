@@ -1,0 +1,10 @@
+[
+  {
+    "glob": "plugins/*/dist/**",
+    "why": "compiled output that users run as committed; edit src/ and run pnpm build (the pre-commit hook stages dist/)"
+  },
+  {
+    "glob": ".backlog/{tasks,ideas,reports,learnings}/index.md",
+    "why": "tables owned by the flowstate CLI; change the entity with task-update, task-move or learning-update, or run index-rebuild"
+  }
+]

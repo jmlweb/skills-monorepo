@@ -44,6 +44,8 @@ plugins/
 │   └── (same structure; own copies of core/args + core/errors: no install runs on users' machines, so runtime sharing is impossible)
 └── atlassian-polish/             # 2 skills + 1 agent + references + tiny CLI (md-to-adf); src/dist
 packages/shared-config/           # tsconfig.base.json all plugins extend
+.claude/settings.json             # project hooks: Bash guard (scripts/bash-guard-hook.mjs)
+.claude/read-only-zones.json      # paths the edit tools may not touch; edited by hand only
 scripts/                          # pre-commit.mjs, version-sync.js, bump-plugin.sh, sandbox-*.mjs (+ node:test tests)
 GLOSSARY.md                       # ubiquitous language: entity names + words to avoid
 .backlog/                         # flowstate dogfooded on this repo (tasks, learnings, reports)
@@ -76,6 +78,14 @@ failing run raises a macOS notification (`--no-notify` to silence).
 
 Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI — run
 `pnpm build` before it, or it tests stale code.
+
+## Guards
+
+- **Bash guard** (`scripts/bash-guard-hook.mjs`): denies npm/yarn installs inside this repo and
+  asks before a release tag push. An unattended release job has nobody to ask, so it must start
+  Claude with `SKILLS_ALLOW_TAG_PUSH=1`; setting it inside a command has no effect.
+- **Read-only zones** (`.claude/read-only-zones.json`): block edits to `dist/` and backlog index
+  tables. They need the `dev-workflow` plugin enabled and do not see Bash writes.
 
 ## Invariants — never break these
 
