@@ -50,13 +50,14 @@ interface Line {
 
 interface Ctx {
   readonly newId: () => string;
+  readonly inBlockquote: boolean;
 }
 
 export function markdownToAdf(
   markdown: string,
   options: ConvertOptions = {},
 ): AdfDoc {
-  const ctx: Ctx = { newId: options.newId ?? randomUUID };
+  const ctx: Ctx = { newId: options.newId ?? randomUUID, inBlockquote: false };
   const lines: Line[] = markdown
     .replace(/\r\n?/g, "\n")
     .replace(/\t/g, "    ")
@@ -193,15 +194,18 @@ function closesFence(text: string, open: Fence): boolean {
   );
 }
 
+function misplacedInBlockquote(type: string, line: number): MarkdownConversionError {
+  return new MarkdownConversionError(
+    `${MARKDOWN_NAMES[type] ?? type} is not allowed inside a blockquote in ADF; move it out of the quote`,
+    line,
+  );
+}
+
 function parseBlockquote(quoted: readonly Line[], ctx: Ctx): AdfNode {
-  const blocks = parseLocatedBlocks(quoted, ctx);
+  const blocks = parseLocatedBlocks(quoted, { ...ctx, inBlockquote: true });
   const misplaced = blocks.find(({ node }) => !BLOCKQUOTE_CHILDREN.has(node.type));
   if (misplaced) {
-    const { node, line } = misplaced;
-    throw new MarkdownConversionError(
-      `${MARKDOWN_NAMES[node.type] ?? node.type} is not allowed inside a blockquote in ADF; move it out of the quote`,
-      line,
-    );
+    throw misplacedInBlockquote(misplaced.node.type, misplaced.line);
   }
   return { type: "blockquote", content: blocks.map(({ node }) => node) };
 }
@@ -347,6 +351,10 @@ function parseList(
   ctx: Ctx,
 ): { node: AdfNode; next: number } {
   const kind = itemKind(lines[start]!.text);
+  // Checked here, not in parseBlockquote, which sees only the outermost list.
+  if (kind === "task" && ctx.inBlockquote) {
+    throw misplacedInBlockquote("taskList", lines[start]!.no);
+  }
   const firstNumber = /^\d+/.exec(ITEM_RE.exec(lines[start]!.text)![2]!);
   const items: AdfNode[] = [];
   let i = start;

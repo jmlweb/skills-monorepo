@@ -24,7 +24,7 @@ const MARKDOWN_NAMES = {
     blockquote: "nested blockquote",
 };
 export function markdownToAdf(markdown, options = {}) {
-    const ctx = { newId: options.newId ?? randomUUID };
+    const ctx = { newId: options.newId ?? randomUUID, inBlockquote: false };
     const lines = markdown
         .replace(/\r\n?/g, "\n")
         .replace(/\t/g, "    ")
@@ -139,12 +139,14 @@ function closesFence(text, open) {
         run[0] === open.marker[0] &&
         run.length >= open.marker.length);
 }
+function misplacedInBlockquote(type, line) {
+    return new MarkdownConversionError(`${MARKDOWN_NAMES[type] ?? type} is not allowed inside a blockquote in ADF; move it out of the quote`, line);
+}
 function parseBlockquote(quoted, ctx) {
-    const blocks = parseLocatedBlocks(quoted, ctx);
+    const blocks = parseLocatedBlocks(quoted, { ...ctx, inBlockquote: true });
     const misplaced = blocks.find(({ node }) => !BLOCKQUOTE_CHILDREN.has(node.type));
     if (misplaced) {
-        const { node, line } = misplaced;
-        throw new MarkdownConversionError(`${MARKDOWN_NAMES[node.type] ?? node.type} is not allowed inside a blockquote in ADF; move it out of the quote`, line);
+        throw misplacedInBlockquote(misplaced.node.type, misplaced.line);
     }
     return { type: "blockquote", content: blocks.map(({ node }) => node) };
 }
@@ -262,6 +264,10 @@ function itemKind(text) {
 }
 function parseList(lines, start, base, ctx) {
     const kind = itemKind(lines[start].text);
+    // Checked here, not in parseBlockquote, which sees only the outermost list.
+    if (kind === "task" && ctx.inBlockquote) {
+        throw misplacedInBlockquote("taskList", lines[start].no);
+    }
     const firstNumber = /^\d+/.exec(ITEM_RE.exec(lines[start].text)[2]);
     const items = [];
     let i = start;

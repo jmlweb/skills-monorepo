@@ -392,6 +392,24 @@ describe("markdownToAdf", () => {
     );
   });
 
+  it.each([
+    ["a bullet", "> - item\n>   - [ ] todo", 2],
+    ["a numbered item", "> 1. item\n>    - [x] done", 2],
+    ["two list levels", "> - item\n>   - inner\n>     - [ ] todo", 3],
+  ])("refuses a checklist nested under %s inside a blockquote, naming its line", (_, quoted, line) => {
+    expect(() => convert(quoted)).toThrow(
+      new RegExp(`^line ${line}: checklist is not allowed inside a blockquote in ADF`),
+    );
+  });
+
+  it("keeps a checklist nested under a bullet outside a blockquote", () => {
+    const [, list] = convert("> note\n\n- item\n  - [ ] todo");
+    expect(list?.content?.[0]?.content?.map((node) => node.type)).toEqual([
+      "paragraph",
+      "taskList",
+    ]);
+  });
+
   it("keeps paragraphs, lists and code blocks inside a blockquote", () => {
     const [quote] = convert("> lead\n>\n> - a\n>\n> 1. b\n>\n> ```\n> # code\n> ```");
     expect(quote?.type).toBe("blockquote");
