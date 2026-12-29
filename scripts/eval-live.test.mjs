@@ -77,12 +77,15 @@ test("staleness counts from the last complete run and ignores partial ones", () 
   assert.deepEqual(staleness("", Date.parse("2026-12-16T09:00:00Z")), { last: null, ageDays: null, isStale: true });
 });
 
-test("a passed case that only timed out is a warning, any other error stays a problem", () => {
+test("a passed case that only hit a limit is a warning, any other error stays a problem", () => {
   const withErrors = (...runs) =>
     summarize({ ...result, cases: [{ name: "add-task-fires", arms: { with: runs }, aggregates: { passRate: runs.filter((r) => r.passed).length / runs.length } }] });
   const slow = withErrors(run(true, 0.03, "timed out after 120s"), run(true, 0.03));
   assert.deepEqual(problemsOf(slow), []);
-  assert.deepEqual(warningsOf(slow), ["add-task-fires: passed, but 1/2 runs timed out after 120s"]);
+  assert.deepEqual(warningsOf(slow), ["add-task-fires: passed, but 1/2 runs hit a limit: timed out after 120s"]);
+  const wordy = withErrors(run(true, 0.03, "exit 1: Reached maximum number of turns (4) · stderr: noise"));
+  assert.deepEqual(problemsOf(wordy), []);
+  assert.deepEqual(warningsOf(wordy), ["add-task-fires: passed, but 1/1 runs hit a limit: exit 1: Reached maximum number of turns (4)"]);
 
   const failed = withErrors(run(false, 0.03, "timed out after 120s"), run(true, 0.03));
   assert.deepEqual(problemsOf(failed), ["add-task-fires: timed out after 120s"]);

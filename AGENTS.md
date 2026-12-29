@@ -77,7 +77,7 @@ your checkout does not matter. Never work in that clone. The job pushes one comm
 touches only `docs/metrics/evals.jsonl`: one line per case plus a `"case": "*"` suite line. Pull
 before `pnpm eval:status`. A skipped, crashed, partial, failing or unpushed run raises a macOS
 notification and an alert that stays until dismissed (`--no-notify` to silence); a case that
-passed but timed out is only a warning in `~/Library/Logs/skills-evals.log`.
+passed but hit its time or turn limit is only a warning in `~/Library/Logs/skills-evals.log`.
 
 Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI — run
 `pnpm build` before it, or it tests stale code.

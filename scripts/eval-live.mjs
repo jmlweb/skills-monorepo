@@ -96,9 +96,11 @@ export function checkPreconditions({ branch, porcelain }) {
 // A stalled connection must end in an alert, not in a job that never finishes.
 const GIT_TIMEOUT_MS = 120_000;
 
-const isTimeout = (error) => error.startsWith("timed out");
-// A routing case can pass its check and then run on until the clock stops it.
-const onlySlow = (r) => r.passRate === 1 && r.errors.length > 0 && r.errors.every(isTimeout);
+const isLimit = (error) => /^(timed out|exit \d+: Reached maximum number of turns)/.test(error);
+// The CLI appends its stderr, which buries the reason in an alert.
+const reason = (r) => r.errors[0].split(" · stderr:")[0];
+// A routing case can pass its check and then run on until a time or turn limit stops it.
+const onlySlow = (r) => r.passRate === 1 && r.errors.length > 0 && r.errors.every(isLimit);
 
 // What one run's records say went wrong, one line each; empty when every case passed.
 export function problemsOf(records) {
@@ -108,16 +110,16 @@ export function problemsOf(records) {
     ...(suite?.partial ? ["run was partial: some cases never ran"] : []),
     ...cases
       .filter((r) => (r.errors.length > 0 || r.passRate < 1) && !onlySlow(r))
-      .map((r) => (r.errors.length > 0 ? `${r.case}: ${r.errors[0]}` : `${r.case}: passed ${r.passed}/${r.runs}`)),
+      .map((r) => (r.errors.length > 0 ? `${r.case}: ${reason(r)}` : `${r.case}: passed ${r.passed}/${r.runs}`)),
   ];
 }
 
-// Cases that passed but hit their time limit: worth a log line, not an alert.
+// Cases that passed but hit a limit: worth a log line, not an alert.
 export function warningsOf(records) {
   return records
     .slice(0, -1)
     .filter(onlySlow)
-    .map((r) => `${r.case}: passed, but ${r.errors.length}/${r.runs} runs ${r.errors[0]}`);
+    .map((r) => `${r.case}: passed, but ${r.errors.length}/${r.runs} runs hit a limit: ${reason(r)}`);
 }
 
 // A complete run is a suite line that is not partial; a run where the CLI was logged out
