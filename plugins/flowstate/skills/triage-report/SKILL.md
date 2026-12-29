@@ -16,7 +16,7 @@ With an identifier, the run triages that one report. Without one, the run triage
 
 ## Prerequisites
 
-Resolve the backlog directory: run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path` and call its output `{{BACKLOG}}` (it errors when no backlog exists). List the pending reports with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" report-list --json true`; each entry carries its `path`. If the list is empty, inform the user and stop. Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. If a call is denied, retry it in this form.
+Resolve the backlog directory: run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path` and call its output `{{BACKLOG}}` (it errors when no backlog exists). List the pending reports with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" report-list --json true`; each entry carries its `path`. If the list is empty, inform the user and stop. Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
 
 ## Workflow
 

@@ -16,6 +16,8 @@ Two passes over `learnings/`:
 1. **Curation** — archive duplicates / stale entries, normalize tags.
 2. **Caveman compression** — rewrite the body of each remaining active learning terse. Sets `compressed: true` on success.
 
+Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
+
 ## Workflow
 
 ### 1. Pass 1 — curation

@@ -14,7 +14,7 @@ Project description (optional): $ARGUMENTS
 
 ## Prerequisites
 
-Run in the target project's root. Resolve the backlog: run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path --json true`. Call its `path` `{{BACKLOG}}` when `source` is `env` or `path` is `<cwd>/.backlog`. Any other result, including an error, means this project has no backlog yet; step 3 offers to create one. Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. If a call is denied, retry it in this form.
+Run in the target project's root. Resolve the backlog: run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path --json true`. Call its `path` `{{BACKLOG}}` when `source` is `env` or `path` is `<cwd>/.backlog`. Any other result, including an error, means this project has no backlog yet; step 3 offers to create one. Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
 
 Read `${CLAUDE_PLUGIN_ROOT}/shared/kickstart-templates.md` before step 1: every question, verdict, recommendation, file and task this skill produces follows it.
 

@@ -17,4 +17,4 @@ Transcript mining on 2026-10-18 across about 50 sessions. Fix commit 3cf6e73 cou
 CI runs bash, so none of this shows in CI; only in agent sessions on macOS.
 
 ## Application
-Store one path per variable and run `node "$F"`; list several files inline. Quote glob arguments to tools (`--include='*.md'`). Use `'---'` as an output separator. Find entity files through the flowstate CLI, not guessed status dirs. Skill templates write the full `node "${CLAUDE_PLUGIN_ROOT}/…"` command (docs/writing-skills.md, Shell values).
+Write the full `node "<path>"` command each time, with no assignment before it: `F=<path>; node "$F"` works in zsh, but `Bash(node:*)` does not match it, so it is denied where only that rule is granted (start-task evals, 2026-12-29). List several files inline. Quote glob arguments to tools (`--include='*.md'`). Use `'---'` as an output separator. Find entity files through the flowstate CLI, not guessed status dirs. Skill templates write the full `node "${CLAUDE_PLUGIN_ROOT}/…"` command (docs/writing-skills.md, Shell values).

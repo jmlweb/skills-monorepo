@@ -32,6 +32,8 @@ Two passes over `tasks/complete/`:
 | Learnings | Untouched | Caveman-rewrite (LRN-XXX IDs preserved) |
 | Progress Log | First + last kept | Caveman-rewrite each remaining line |
 
+Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
+
 ## Workflow
 
 ### 1. Pass 1 — structural condense

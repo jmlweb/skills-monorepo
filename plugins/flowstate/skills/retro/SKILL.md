@@ -16,7 +16,7 @@ Session log path (optional): $ARGUMENTS
 
 ## Prerequisites
 
-Resolve the backlog directory with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path`. If it errors, stop and tell the user to run `/flowstate:setup` first (filing needs the backlog). Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. If a call is denied, retry it in this form.
+Resolve the backlog directory with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js" path`. If it errors, stop and tell the user to run `/flowstate:setup` first (filing needs the backlog). Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
 
 Done when: the command prints a directory.
 

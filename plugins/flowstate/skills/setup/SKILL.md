@@ -15,6 +15,8 @@ Set up the backlog in the current project: `.backlog/` by default, a private dir
 
 Project name (optional): $ARGUMENTS
 
+Start every CLI command with `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/flowstate.js"`, with no variable assignment or `cd` before it: permission rules match the start of the command. Rewrite a denied call that was in any other form; if it was already in this form, stop and tell the user.
+
 ## Workflow
 
 ### 1. Check Existing State
