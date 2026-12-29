@@ -207,9 +207,10 @@ zsh. The filled value is the risk, not the template.
   phrase each string without `'`, `"` or `\`.
 - Free text of any length goes through `--body -` and a quoted heredoc (`<<'BODY'`), where
   nothing expands.
-- Write the full `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/<cli>.js"` command every time. zsh
-  does not word-split, so `F="node …"; $F` fails; if a step must abbreviate, store only the
-  path and run `node "$F"`.
+- Write the full `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/<cli>.js"` command every time,
+  with no variable assignment or `cd` before it. `Bash(node:*)` matches the start of the
+  command, so `F=<path>; node "$F"` is denied (and `F="node …"; $F` fails: zsh does not
+  word-split).
 
 `pnpm lint:skills` enforces the first rule (`shell-quoted-text`): a double-quoted
 placeholder whose name does not end in `ID`, `IDS`, `PATH`, `DIR`, `FILE` or `BACKLOG` needs a

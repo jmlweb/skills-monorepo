@@ -75,7 +75,8 @@ mistakes to avoid, the per-deliverable checklist, and the release mechanics.
     the status code; `.trim()` shifts every path by one character. Use `.trimEnd()`.
 24. **Stores a command in a shell variable** (`F="node …/flowstate.js"; $F task-list`). → The
     Bash tool runs zsh, which does not word-split `$F`: it execs one file named
-    `node /…` (ENOENT, ~40 wasted calls before 3cf6e73). Store one path and run `node "$F"`;
+    `node /…` (ENOENT, ~40 wasted calls before 3cf6e73). Write the full command
+    each time: `F=<path>; node "$F"` runs, but `Bash(node:*)` does not match it, so it is denied;
     list several files inline, not in one string. Same shell: quote glob arguments
     (`--include='*.md'`, since zsh aborts on no match) and never start a word with `=`
     (`echo ===` fails with `=== not found`). LRN-038.
