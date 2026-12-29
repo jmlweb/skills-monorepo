@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkPreconditions, problemsOf, staleness, summarize } from "./eval-live.mjs";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { HISTORY_FILE, checkPreconditions, checkPushable, parseOptions, problemsOf, pushHistory, staleness, summarize, warningsOf } from "./eval-live.mjs";
 
 const run = (passed, costUsd, error = null) => ({ score: passed ? 1 : 0, passed, turns: 2, costUsd, judgeCostUsd: 0, error });
 
@@ -71,4 +75,87 @@ test("staleness counts from the last complete run and ignores partial ones", () 
   assert.deepEqual(staleness(history, Date.parse("2026-11-30T09:00:00Z")), { last: "2026-11-23T08:10:21.757Z", ageDays: 7, isStale: false });
   assert.equal(staleness(history, Date.parse("2026-12-16T09:00:00Z")).isStale, true);
   assert.deepEqual(staleness("", Date.parse("2026-12-16T09:00:00Z")), { last: null, ageDays: null, isStale: true });
+});
+
+test("a passed case that only timed out is a warning, any other error stays a problem", () => {
+  const withErrors = (...runs) =>
+    summarize({ ...result, cases: [{ name: "add-task-fires", arms: { with: runs }, aggregates: { passRate: runs.filter((r) => r.passed).length / runs.length } }] });
+  const slow = withErrors(run(true, 0.03, "timed out after 120s"), run(true, 0.03));
+  assert.deepEqual(problemsOf(slow), []);
+  assert.deepEqual(warningsOf(slow), ["add-task-fires: passed, but 1/2 runs timed out after 120s"]);
+
+  const failed = withErrors(run(false, 0.03, "timed out after 120s"), run(true, 0.03));
+  assert.deepEqual(problemsOf(failed), ["add-task-fires: timed out after 120s"]);
+  assert.deepEqual(warningsOf(failed), []);
+
+  const crashed = withErrors(run(true, 0.03, "exit 1: boom"), run(true, 0.03));
+  assert.deepEqual(problemsOf(crashed), ["add-task-fires: exit 1: boom"]);
+});
+
+test("parseOptions reads known options and rejects anything else", () => {
+  assert.equal(parseOptions([]).plugin, "flowstate");
+  assert.equal(parseOptions(["--plugin", "dev-workflow"]).plugin, "dev-workflow");
+  assert.equal(parseOptions(["--help"]).help, true);
+  assert.equal(parseOptions(["--push"]).push, true);
+  assert.throws(() => parseOptions(["--hlep"]));
+  assert.throws(() => parseOptions(["flowstate"]));
+  assert.throws(() => parseOptions(["--push", "--no-commit"]), /needs a commit/);
+});
+
+// A bare remote with two clones: the job's own, and someone else's that moves main.
+function makeClones(attributes) {
+  const dir = mkdtempSync(join(tmpdir(), "eval-live-test-"));
+  const git = (cwd, ...args) =>
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  const [remote, job, other] = ["remote.git", "job", "other"].map((name) => join(dir, name));
+  const commitTo = (clone, file, text) => {
+    mkdirSync(dirname(join(clone, file)), { recursive: true });
+    appendFileSync(join(clone, file), text);
+    git(clone, "add", ".");
+    git(clone, "commit", "-m", `change ${file}`);
+  };
+  git(dir, "init", "--bare", "-b", "main", remote);
+  git(dir, "clone", remote, other);
+  git(other, "checkout", "-B", "main");
+  writeFileSync(join(other, ".gitattributes"), attributes);
+  commitTo(other, HISTORY_FILE, "first\n");
+  git(other, "push", "origin", "HEAD:main");
+  git(dir, "clone", remote, job);
+  for (const clone of [job, other]) {
+    git(clone, "config", "user.name", "t");
+    git(clone, "config", "user.email", "t@example.com");
+  }
+  return { git, job, other, commitTo };
+}
+const repoAttributes = readFileSync(new URL("../.gitattributes", import.meta.url), "utf8");
+
+test("pushHistory keeps both sides when main gained history during the run", () => {
+  const { git, job, other, commitTo } = makeClones(repoAttributes);
+  commitTo(job, HISTORY_FILE, "job\n");
+  commitTo(other, HISTORY_FILE, "other\n");
+  git(other, "push", "origin", "HEAD:main");
+  assert.equal(pushHistory(job), true);
+  assert.deepEqual(git(job, "show", `origin/main:${HISTORY_FILE}`).trim().split("\n").sort(), ["first", "job", "other"]);
+});
+
+test("pushHistory leaves no half-done rebase behind when it fails", () => {
+  const { git, job, other, commitTo } = makeClones("");
+  commitTo(job, HISTORY_FILE, "job\n");
+  commitTo(other, HISTORY_FILE, "other\n");
+  git(other, "push", "origin", "HEAD:main");
+  assert.equal(pushHistory(job), false);
+  assert.equal(git(job, "rev-parse", "--abbrev-ref", "HEAD").trim(), "main");
+  assert.equal(git(job, "status", "--porcelain"), "");
+});
+
+test("checkPushable allows unpushed history but no other commit, and refuses a stale clone", () => {
+  const { git, job, other, commitTo } = makeClones(repoAttributes);
+  assert.equal(checkPushable(job), null);
+  commitTo(job, HISTORY_FILE, "job\n");
+  assert.equal(checkPushable(job), null);
+  commitTo(job, "package.json", "{}");
+  assert.match(checkPushable(job), /package\.json/);
+  commitTo(other, "README.md", "hi");
+  git(other, "push", "origin", "HEAD:main");
+  assert.match(checkPushable(job), /up to date/);
 });

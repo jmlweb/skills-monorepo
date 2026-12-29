@@ -1,1 +1,3 @@
 plugins/*/dist/** linguist-generated=true
+# Append-only: runs recorded in two clones must both survive a rebase.
+docs/metrics/evals.jsonl merge=union

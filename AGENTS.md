@@ -71,10 +71,13 @@ pnpm eval:status           # age of the last complete live run; exit 1 when olde
 
 Live skill tests run in a sandbox harness, never by hand (playbook mistakes 17–19).
 
-Live evals run weekly from a local launchd job (`es.jmlweb.skills-evals`, Monday 09:00) on a
-clean `main`; the job skips with exit 3 otherwise. History lives in `docs/metrics/evals.jsonl`,
-one line per case plus a `"case": "*"` suite line per run. A skipped, crashed, partial or
-failing run raises a macOS notification (`--no-notify` to silence).
+Live evals run weekly from a local launchd job (`es.jmlweb.skills-evals`, Monday 09:00) in its
+own clone, `~/.local/share/skills-evals/repo`, updated from `origin/main` first, so the state of
+your checkout does not matter. Never work in that clone. The job pushes one commit per run that
+touches only `docs/metrics/evals.jsonl`: one line per case plus a `"case": "*"` suite line. Pull
+before `pnpm eval:status`. A skipped, crashed, partial, failing or unpushed run raises a macOS
+notification and an alert that stays until dismissed (`--no-notify` to silence); a case that
+passed but timed out is only a warning in `~/Library/Logs/skills-evals.log`.
 
 Flowstate's `src/bin/flowstate.integration.test.ts` spawns the *compiled* CLI — run
 `pnpm build` before it, or it tests stale code.
