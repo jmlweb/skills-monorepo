@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 23 |
+| Pending | 22 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 97 |
+| Complete | 98 |
 
 ## Active Tasks
 
@@ -27,7 +27,6 @@
 | TSK-105 | Fix: md-to-adf bare-URL linker keeps autolink angle brackets and cuts URLs at a closing parenthesis | P4 | atlassian-polish, md-to-adf | 2026-12-10 |
 | TSK-106 | Fix: task-create --source and report-move/idea-move --task-id store links to entities that do not exist | P4 | flowstate, cli, validation | 2026-12-10 |
 | TSK-108 | Fix: task-update --set depends-on stores non-ID values and self-references | P4 | flowstate, cli, validation | 2026-12-13 |
-| TSK-109 | Fix: prune-tests coverage step crashes for node:test projects because the coverage directory is never created | P3 | code-hygiene, prune-tests | 2026-12-16 |
 | TSK-110 | Fix: release.yml picks the wrong previous tag for prerelease and older-line releases and publishes empty notes | P4 | ci, release | 2026-12-16 |
 | TSK-111 | Fix: session-start hook counts blocked tasks as active or pending | P4 | flowstate, hooks | 2026-12-19 |
 | TSK-112 | Fix: learning-create and learning-update store empty tags | P4 | flowstate, cli, validation | 2026-12-19 |
@@ -45,6 +44,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-109 | Fix: prune-tests coverage step crashes for node:test projects because the coverage directory is never created | 2026-12-31 |
 | TSK-107 | Fix: md-to-adf nests headings, rules, tables, checklists and blockquotes inside a blockquote | 2026-12-28 |
 | TSK-104 | Fix: lossy-scan treats hardBreak as safe but md-to-adf never emits one | 2026-12-25 |
 | TSK-103 | Fix: report-move triaged and idea-move approved succeed without --task-id | 2026-12-22 |
@@ -54,4 +54,3 @@
 | TSK-097 | Fix: detect-scope suggests a file name as scope for files directly under apps/, packages/ or plugins/ | 2026-12-10 |
 | TSK-093 | Fix: backlog:check rejects a blocked task in tasks/pending, which task-block writes by design | 2026-12-07 |
 | TSK-092 | Fix: task-unblock rewrites a complete task to status active inside tasks/complete | 2026-12-04 |
-| TSK-090 | Fix: task-update --set accepts malformed keys that bypass the status and priority guards | 2026-12-01 |

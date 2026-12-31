@@ -51,13 +51,13 @@ Done when: the user has answered yes or no.
 
 ### 4. Collect coverage and subsets (if approved)
 
-For each test file from the scan, run `coverageCommand` with `{file}` replaced by the file and `{dir}` replaced by `<scratch>/cov/<n>`, where `<scratch>` comes from `mktemp -d`. Write `<scratch>/units.json`: an array of `{id, durationMs, coverage}`, where `coverage` is `coverage-final.json` or `lcov.info` inside that directory.
+For each test file from the scan, run `mkdir -p <scratch>/cov/<n>`, where `<scratch>` comes from `mktemp -d`: node:test fails with `ENOENT` when the directory is missing. Then run `coverageCommand` with `{file}` replaced by the file and `{dir}` replaced by `<scratch>/cov/<n>`. Write `<scratch>/units.json`: an array of `{id, durationMs, coverage}`, where `coverage` is `coverage-final.json` or `lcov.info` inside that directory.
 
 Run `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/code-hygiene.js" coverage-subsets --units <scratch>/units.json --json true`.
 
 If Stryker is installed and the user approved it, run `pnpm exec stryker run --disableBail` (or the matching package manager) and then `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/code-hygiene.js" mutation-subsets --report <report path> --json true`. Read the `bailSuspected` flag. If it is `true`, drop the mutation subsets and say so.
 
-Done when: `coverage-subsets` and, if run, `mutation-subsets` have reported.
+Done when: every test file has a coverage file, and `coverage-subsets` and, if run, `mutation-subsets` have reported.
 
 ### 5. Judge candidates
 
@@ -112,7 +112,7 @@ Done when: each approved label is applied and no unapproved file has changed (`g
 
 ### 9. Re-run the suite and coverage
 
-Run `suiteCommand` in the target directory. If coverage ran in step 4, also run the coverage command for the whole suite and compare with the pre-change totals.
+Run `suiteCommand` in the target directory. If coverage ran in step 4, also run the coverage command for the whole suite, with `{dir}` replaced by a new directory created the same way, and compare with the pre-change totals.
 
 If the suite fails, or coverage fell, restore the change that caused it: `git checkout -- <file>` for each file that changed. Then re-run and state which change was restored and why.
 
