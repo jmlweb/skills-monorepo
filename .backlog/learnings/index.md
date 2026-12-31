@@ -83,3 +83,5 @@
 | LRN-077 | git reports symlink-to-file replacement as T, not M | dev-workflow, security, git | active | 2026-12-16 |
 | LRN-078 | Turbo fails with Exec format error when the pinned pnpm binary is an install placeholder | pnpm, turbo, tooling | archived | 2026-12-22 |
 | LRN-079 | md-to-adf must carry hard-break markers into parseInline, not resolve them when joining lines | atlassian-polish, adf, md-to-adf | active | 2026-12-25 |
+| LRN-080 | Node 22 lcov coverage includes the test file itself, so coverage-subsets finds no subsets | code-hygiene, prune-tests, node-test, coverage | active | 2026-12-31 |
+| LRN-081 | FLOWSTATE_SHARED=off in the shell fails six flowstate integration tests | flowstate, testing, env | active | 2026-12-31 |
