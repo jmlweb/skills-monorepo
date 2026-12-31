@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 22 |
+| Pending | 25 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 98 |
@@ -39,6 +39,9 @@
 | TSK-119 | Fix: test-verify-rewrite timeout leaves the test process running | P3 | code-hygiene, prune-tests | 2026-12-28 |
 | TSK-120 | Fix: learning-move and learning-update act on the wrong learning for a malformed ID | P3 | flowstate, cli, validation | 2026-12-28 |
 | TSK-121 | Fix: a title that starts with [ and ends with ] is read back as a list | P4 | flowstate, frontmatter | 2026-12-28 |
+| TSK-122 | Fix: scan-secrets reads an added line that starts with ++ as a file header and skips secrets | P3 | dev-workflow, scan-secrets, security | 2026-12-31 |
+| TSK-123 | Fix: an unreadable learning vanishes from search, list and the rebuilt index with exit 0 | P3 | flowstate, cli, error-handling | 2026-12-31 |
+| TSK-124 | Fix: flowstate integration tests fail when the developer sets a documented FLOWSTATE_ variable | P4 | flowstate, testing | 2026-12-31 |
 
 ## Recently Completed
 
